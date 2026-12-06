@@ -3,8 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const wins = [...document.querySelectorAll(".poster .win")];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const MONTHS = { Jan: "January", Feb: "February", Mar: "March", Apr: "April", May: "May", Jun: "June", Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December" };
-  const fmt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+    const fmt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 
   // photos (and the grazing loop) into the windows
   wins.forEach((el) => {
@@ -31,16 +30,7 @@
     const i = modeOf(t, w);
     if (i === current) return;
     current = i;
-    const m = MODES[i], v = (window.VOICES || {})[m.name] || {};
-    $("r-name").textContent = `No. ${m.id} · ${m.name}`;
-    $("r-mood").textContent = m.mood;
-    const month = MONTHS[m.months.split(", ")[0]];
-    const lines = (v.lines || []).slice(0, 3).map((l) => l.replace("{month}", month).replace("{year}", "2021"));
-    $("r-stanza").innerHTML = lines.map((l) => `<span>${l}</span>`).join("") + `<small class="mono">draft lines · to be written by Iram</small>`;
-    $("r-voice").innerHTML = `<i>Voice:</i> ${m.voice}`;
-    $("r-facts").textContent = `${m.share.toFixed(0)}% of months · most often ${m.months} · stores carbon in ${m.storing}% of them`;
     wins.forEach((el, k) => { el.classList.toggle("on", k === i); el.setAttribute("aria-pressed", k === i); });
-    const r = $("reading"); r.classList.remove("in"); void r.offsetWidth; r.classList.add("in");
   }
   temp.addEventListener("input", render);
   soil.addEventListener("input", render);
