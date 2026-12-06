@@ -3,30 +3,106 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ecosystem Ring &amp; Poem</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <title>Poetry on Range</title>
+  <meta name="description" content="How Montana's rangelands breathe carbon, told as a poem in six moods of the soil." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Courier+Prime&display=swap" />
+  <link rel="stylesheet" href="assets/site.css" />
 </head>
 <body>
-  <h1>a year, ringed</h1>
-  <div id="status"></div>
+  <!-- Paper grain, used as a filter by the page background -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="star6" viewBox="-10 -10 20 20"><path d="M0-9 2.2-3.8 7.8-4.5 4.4 0 7.8 4.5 2.2 3.8 0 9-2.2 3.8-7.8 4.5-4.4 0-7.8-4.5-2.2-3.8Z" /></symbol>
+      <symbol id="burst" viewBox="-12 -12 24 24"><g stroke="currentColor" stroke-width=".8" fill="currentColor"><circle r="1.6"/><g id="spoke"><line x1="0" y1="-2.5" x2="0" y2="-8"/><circle cy="-9.5" r="1.3"/></g><use href="#spoke" transform="rotate(30)"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(90)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(150)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(210)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(300)"/><use href="#spoke" transform="rotate(330)"/></g></symbol>
+      <symbol id="flake" viewBox="-12 -12 24 24"><g stroke="currentColor" stroke-width=".9" fill="none" stroke-linecap="round"><g id="arm"><line x1="0" y1="0" x2="0" y2="-10"/><path d="M-2.5-8.5 0-6 2.5-8.5M-2-4.5 0-3 2-4.5"/><circle cy="-10.6" r=".9"/></g><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/><use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/></g></symbol>
+      <symbol id="wheel" viewBox="-10 -10 20 20"><g stroke="currentColor" stroke-width=".8" fill="none"><circle r="6.5"/><path d="M0-6.5V6.5M-6.5 0H6.5M-4.6-4.6 4.6 4.6M-4.6 4.6 4.6-4.6"/><path d="M-1.5-8.5 0-6.5 1.5-8.5M-1.5 8.5 0 6.5 1.5 8.5M-8.5-1.5-6.5 0-8.5 1.5M8.5-1.5 6.5 0 8.5 1.5"/></g></symbol>
+    </defs>
+  </svg>
 
-  <div class="controls">
-    <label>year
-      <select id="year-select"></select>
-    </label>
-    <button id="play-btn">⏸ pause</button>
-    <input id="day-slider" type="range" min="0" max="364" value="0" />
-  </div>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <p class="kicker">RangeSTAR · Montana · 2002–2025</p>
+        <h1 id="title">Poetry <i>on</i> Range</h1>
+        <p class="lede">Every month, a grassland breathes. In spring it draws carbon down into its roots; through the long dry autumn and the frozen winter it lets the breath go.</p>
+        <p>This project reads twenty-four years of that breathing, across 64 Montana ranches, and writes it as a poem. The soil sets the mood. Cold or mild or hot, wet or dry: six moods, six voices, one year after another.</p>
+        <figure class="map">
+          <div class="map-frame"><img src="assets/photos/rangelands-map.jpg" alt="Map of North America with rangelands shaded brown across the Great Plains and the West." loading="lazy" /></div>
+          <figcaption><span class="mono">Fig.</span> Rangelands of North America, in brown. The 64 ranches sit in Montana, in the northern Great Plains.</figcaption>
+        </figure>
+        <nav class="links" aria-label="Sections">
+          <a href="#modes">The six moods <span aria-hidden="true">↓</span></a>
+          <a href="ring/">An earlier sketch: a year, ringed <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
 
-  <canvas id="ring-canvas" width="360" height="360"></canvas>
-  <div id="date-label"></div>
-  <div id="readout"></div>
+      <div class="poster" role="img" aria-label="A collage: an engraved bunchgrass with its roots, overlaid by six framed windows, one for each mood of the soil.">
+        <!-- small marks in the corners, as in a naturalist's plate -->
+        <svg class="mark wave" viewBox="0 0 150 20" aria-hidden="true">
+          <path d="M2 8q4-5 8 0t8 0 8 0 8 0M2 13q4-5 8 0t8 0 8 0 8 0" fill="none" stroke="#7b74c9" stroke-width="1.2"/>
+          <circle cx="58" cy="11" r="2" fill="#d9a52e"/><circle cx="70" cy="11" r="2.4" fill="#1db37c"/>
+          <circle cx="83" cy="11" r="2.8" fill="#9aa3b2"/><circle cx="97" cy="11" r="3.2" fill="#2b7bd6"/>
+          <circle cx="112" cy="11" r="3.8" fill="#7b5fd6"/><circle cx="129" cy="11" r="5" fill="#d43d3d"/>
+        </svg>
+        <svg class="mark" style="left:10%;top:17%;width:5%" aria-hidden="true"><use href="#star6"/></svg>
+        <svg class="mark" style="left:17%;top:24%;width:1.8%" aria-hidden="true"><use href="#star6"/></svg>
+        <svg class="mark" style="left:18%;top:31%;width:2.2%" aria-hidden="true"><use href="#star6"/></svg>
+        <svg class="mark" style="left:80%;top:13%;width:7%" aria-hidden="true"><use href="#flake"/></svg>
+        <svg class="mark" style="left:9%;top:55%;width:6.5%" aria-hidden="true"><use href="#burst"/></svg>
+        <svg class="mark" style="left:83%;top:63%;width:4%" aria-hidden="true"><use href="#wheel"/></svg>
+        <svg class="mark bolt" viewBox="0 0 10 14" aria-hidden="true"><path d="M6 0 1 8h3.5L3 14l6-8.5H5.3Z" fill="#4c5fd0"/></svg>
+        <svg class="mark net" viewBox="0 0 60 60" aria-hidden="true"><path d="M20 20h20v20H20zM0 20h20v20H0zM20 0h20v20H20zM40 20h20v20H40zM20 40h20v20H20z" fill="none" stroke="#5b5650" stroke-width=".8"/></svg>
 
-  <div id="poem"></div>
+        <img class="grass" src="assets/grass.svg" alt="" />
 
-  <script src="js/data.js"></script>
-  <script src="js/ring.js"></script>
-  <script src="js/poem.js"></script>
-  <script src="js/main.js"></script>
+        <!-- Six windows, one per soil mode. Drop a photo at the data-photo path and it replaces the sketch. -->
+        <a class="win" href="#mode-1" style="--x:44%;--y:3%;--w:21%;--h:15%" data-photo="assets/photos/cold-wet.jpg">
+          <svg viewBox="0 0 100 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="72" fill="#e5edf2"/><path d="M0 52q25-10 50-4t50-6V72H0Z" fill="#fbfbf8"/><g fill="#9fb3c4"><circle cx="12" cy="14" r=".9"/><circle cx="30" cy="22" r="1.1"/><circle cx="51" cy="10" r=".8"/><circle cx="68" cy="28" r="1"/><circle cx="85" cy="16" r="1.2"/><circle cx="20" cy="38" r=".8"/><circle cx="76" cy="40" r=".9"/><circle cx="42" cy="34" r=".7"/></g><path d="M0 52q25-10 50-4t50-6" fill="none" stroke="#8ea3b5" stroke-width=".5"/></svg>
+          <span class="tag">cold · wet</span>
+        </a>
+        <a class="win" href="#mode-2" style="--x:15%;--y:26%;--w:22%;--h:15%" data-photo="assets/photos/cold-dry.jpg">
+          <svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="70" fill="#eceae4"/><path d="M0 50h100v20H0Z" fill="#d9d3c6"/><g stroke="#6f6a62" stroke-width="1.2"><path d="M18 50V30M42 50V31M66 50V32M90 50V33"/></g><path d="M18 34 90 36M18 41 90 42" stroke="#6f6a62" stroke-width=".35" fill="none"/><path d="M0 50h100" stroke="#a69f91" stroke-width=".5"/></svg>
+          <span class="tag">cold · dry</span>
+        </a>
+        <a class="win" href="#mode-3" style="--x:54%;--y:39%;--w:29%;--h:17%" data-photo="assets/photos/mild-wet.jpg">
+          <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="60" fill="#eef1e2"/><path d="M0 40q30-12 60-4t40-2V60H0Z" fill="#b9cf96"/><path d="M0 48q35-8 70-2t30 0V60H0Z" fill="#8fb06a"/><g stroke="#557a35" stroke-width=".6" fill="none"><path d="M20 58q1-6 3-9M24 58q0-5-2-8M60 58q1-7 4-10M64 58q-1-5-3-7M84 58q0-5 2-8"/></g></svg>
+          <span class="tag">mild · wet</span>
+        </a>
+        <a class="win" href="#mode-4" style="--x:62%;--y:70%;--w:22%;--h:17%" data-photo="assets/photos/mild-dry.jpg">
+          <svg viewBox="0 0 80 62" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="80" height="62" fill="#f6ecd2"/><path d="M0 38q20-6 40-1t40-3V62H0Z" fill="#e2c27a"/><g stroke="#a8812f" stroke-width=".5" fill="none"><path d="M6 62q2-12 6-18M12 62q-1-10-4-15M30 62q2-14 7-20M36 62q-2-10-5-14M56 62q1-12 5-17M64 62q-1-9-3-13"/></g><circle cx="62" cy="14" r="6" fill="#f0d79a"/></svg>
+          <span class="tag">mild · dry</span>
+        </a>
+        <a class="win" href="#mode-5" style="--x:20%;--y:51%;--w:33%;--h:19%" data-photo="assets/photos/hot-wet.jpg" data-video="assets/photos/hot-wet.mp4">
+          <svg viewBox="0 0 100 58" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="58" fill="#e8eee8"/><path d="M0 26q18-10 36-4t34-8 30 6V58H0Z" fill="#7fa46a"/><path d="M0 36q25-8 50-2t50-4V58H0Z" fill="#5d8a4b"/><path d="M0 46q30-6 60 0t40-2V58H0Z" fill="#46733a"/><path d="M0 26q18-10 36-4t34-8 30 6" fill="none" stroke="#3e6233" stroke-width=".4"/></svg>
+          <span class="tag">hot · wet</span>
+        </a>
+        <a class="win" href="#mode-6" style="--x:27%;--y:79%;--w:24%;--h:14%" data-photo="assets/photos/hot-dry.jpg">
+          <svg viewBox="0 0 90 52" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="90" height="52" fill="#f4dcc4"/><path d="M0 22h90v30H0Z" fill="#d8a77a"/><g stroke="#8c5a35" stroke-width=".45" fill="none"><path d="M5 30l9 4 3 8 10 2M27 44l8-6 12 2 4 8M14 34l10-6 14 3 9-4 12 5 8-3 12 4M47 40l6-6M66 32l4 9 10 3"/></g><circle cx="72" cy="9" r="5" fill="#ecb586"/></svg>
+          <span class="tag">hot · dry</span>
+        </a>
+        <span class="sig" aria-hidden="true">ℓ</span>
+      </div>
+    </section>
+
+    <section id="modes" class="modes" aria-labelledby="modes-h">
+      <header>
+        <p class="kicker">Plate II</p>
+        <h2 id="modes-h">Six moods of the soil</h2>
+        <p class="lede">Each ranch-month falls into one of six modes: air temperature (cold below 0 °C, hot above 15 °C) crossed with root-zone soil water (wetter or drier than that ranch's usual). What the land does with its carbon in each mode gives the poem its mood.</p>
+      </header>
+      <ol class="plates" id="plates"></ol>
+      <p class="note">Shares are of all 18,432 ranch-months, 2002–2025. GPP is growth and NEE is net carbon exchange, both in g C/m²/day; NEE below zero means the land is storing carbon.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data: RangeSTAR model outputs and covariates for 64 WWF/RSVP ranches in Montana, monthly 2002–2025.</p>
+    <p>Poem, voices and words by Iram. The engraved grass is drawn in code; photographs and video from the project's rangeland collection.</p>
+  </footer>
+
+  <script src="assets/modes.js"></script>
+  <script src="assets/site.js"></script>
 </body>
 </html>
