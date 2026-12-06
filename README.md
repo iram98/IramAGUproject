@@ -8,11 +8,12 @@ Live site (once GitHub Pages is on): https://iram98.github.io/IramAGUproject/
 
 | Path | What it is |
 |---|---|
-| `index.html` | The first page: a collage of an engraved bunchgrass with six windows, one per soil mode, and the six mood plates below. |
+| `index.html` | The landing page: sliders for air temperature and soil moisture pick one of six soil modes; a pencil print of a ranch with six photo windows lights up the chosen one; the six mood plates sit below. |
 | `assets/site.css`, `assets/site.js` | Styles and the small script that builds the plates and swaps photos into the windows. |
 | `assets/modes.js` | The six modes: mood, rhythm, voice direction, and their numbers from the RangeSTAR analysis. Edit the text here. |
-| `assets/grass.svg` | The engraved grass, drawn in code. |
-| `assets/photos/` | Rangeland photos, cropped and toned for each window. A window shows its photo if `assets/photos/<mode>.jpg` exists, and a drawn sketch otherwise. |
+| `assets/print.jpg` | The pencil print, made from a ranch photograph. |
+| `assets/voices.js` | Draft poem lines for each mode. Replace them with your own. |
+| `assets/photos/` | Rangeland photos, cropped and toned for each window. Each window shows `assets/photos/<mode>.jpg`. |
 | `ring/` | The earlier sketch, "a year, ringed", on placeholder data. |
 
 ## Changing a photo
