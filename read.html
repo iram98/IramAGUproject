@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Courier+Prime&display=swap" />
-  <link rel="stylesheet" href="assets/site.css?v=1796700500" />
-  <link rel="stylesheet" href="assets/read.css?v=1796700500" />
+  <link rel="stylesheet" href="assets/site.css?v=1796701000" />
+  <link rel="stylesheet" href="assets/read.css?v=1796701000" />
 </head>
 <body>
   <main class="readpage">
@@ -36,20 +36,20 @@
         <p class="lede">The words are all Iram's, proofread for spelling and grammar. Click any line of the poem to see exactly how it was shaped.</p>
 
         <details class="numbers">
-          <summary>The numbers behind each stanza</summary>
-          <div class="tablebox"><table class="slices">
-            <thead><tr><th>Stanza</th><th>Share of mode</th><th>Air</th><th>Soil</th><th>Growth (GPP)</th><th>Carbon (NEE)</th><th>Stored carbon</th><th>Line length</th><th>Palette</th><th>Feeling</th><th>Extremes</th></tr></thead>
-            <tbody id="slices"></tbody>
+          <summary>The numbers behind each mode</summary>
+          <div class="tablebox"><table class="slices modes">
+            <thead><tr><th>Mode</th><th>Months</th><th>Share of all months</th><th>Air</th><th>Soil</th><th>Growth (GPP)</th><th>Carbon (NEE)</th><th>Stored carbon</th><th>Extreme months</th><th>Peak months</th></tr></thead>
+            <tbody id="modestable"></tbody>
           </table></div>
-          <p class="note">Share of mode: how many of this mode's months fall in that calendar month. Air: mean temperature. Soil: soil moisture rank (0 = driest month that ranch ever had, 100 = wettest). GPP: plant growth, g C/m²/day. NEE: net carbon flow, negative means the land took carbon in. Stored carbon: how many of those months the land took in more than it gave off.</p>
+          <p class="note">All 64 ranches, every month from 2002 to 2025. Months: how many ranch-months fell in the mode. Air: median temperature. Soil: median soil moisture rank (0 = the driest month that ranch ever had, 100 = the wettest). Growth: median plant growth (GPP), g C/m²/day. Carbon: mean net carbon flow (NEE), g C/m²/day; negative means the land took carbon in. Stored carbon: share of months the land took in more carbon than it gave off. Extreme months: share with a drought, heatwave, deep freeze, downpour, or a growth boom or crash. This poem's mode is highlighted.</p>
         </details>
         <p class="note">Data: RangeSTAR model outputs and covariates for 64 WWF/RSVP ranches in Montana, monthly 2002–2025 (18,432 ranch-months). Poem, voices and words by Iram.</p>
       </div>
     </details>
   </main>
 
-  <script src="assets/modes.js?v=1796700500"></script>
-  <script src="assets/voices.js?v=1796700500"></script>
-  <script src="assets/read.js?v=1796700500"></script>
+  <script src="assets/modes.js?v=1796701000"></script>
+  <script src="assets/voices.js?v=1796701000"></script>
+  <script src="assets/read.js?v=1796701000"></script>
 </body>
 </html>

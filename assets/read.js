@@ -6,7 +6,7 @@
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const PHOTO = ["cold-wet", "cold-dry", "mild-wet", "mild-dry", "hot-wet", "hot-dry"];
   const VIDEO = { "mild-wet": 1, "mild-dry": 1, "hot-wet": 1 };
-  const V = "?v=1796700500";
+  const V = "?v=1796701000";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const modeOf = (t, w) => (t < 0 ? 0 : t < 15 ? 1 : 2) * 2 + (w >= 50 ? 0 : 1);
   const EVENT_MODE = { drought: 5, heatwave: 5, "deep-freeze": 1, downpour: 4, boom: 4, bust: 3 };
@@ -78,17 +78,25 @@
     }
     // form: Iram's passages for the mode are shared out between the stanzas by each month's share of the mode,
     // at least one each, so no passage repeats while there are enough to go round
-    const B = Math.max(BANK[k].length, M.slices.length);
-    const counts = M.slices.map((s) => Math.max(1, Math.round(s.share * B)));
+    // when there are more months than passages, keep the months with the largest share of the mode
+    const keepN = Math.min(M.slices.length, Math.max(1, BANK[k].length));
+    const top = new Set([...M.slices].sort((a, b) => b.share - a.share).slice(0, keepN));
+    const S = M.slices.filter((s) => top.has(s));
+    const B = Math.max(BANK[k].length, S.length);
+    const counts = S.map((s) => Math.max(1, Math.round(s.share * B)));
     while (counts.reduce((a, b) => a + b, 0) > B) { const j = counts.indexOf(Math.max(...counts)); if (counts[j] <= 1) break; counts[j]--; }
-    M.slices.forEach((s, si) => {
+    S.forEach((s, si) => {
       const x = { mode: k, length: s.length, feeling: feelingOf(k, s), image: imageOf(k, s) };
-      const count = counts[si];
       const st = { slice: s, x, lines: [] };
-      for (let j = 0; j < count; j++) { const src = take(k, s.length); if (!src) break; const e = edit(src, x); st.lines.push({ src, text: e.text, steps: e.steps }); }
-      if (s.extreme >= 0.15 && s.event) { const em = EVENT_MODE[s.event], src = take(em, "short"); if (src) st.event = { name: s.event, mode: em, src, text: src.split("\n")[0] }; }
-      if (st.lines.length || st.event) out.push(st);
+      for (let j = 0; j < counts[si]; j++) { const src = take(k, s.length); if (!src) break; const e = edit(src, x); st.lines.push({ src, text: e.text, steps: e.steps }); }
+      out.push(st);
     });
+    // extreme months interrupt, after every stanza has its own lines, so an interruption never starves a stanza
+    for (const st of out) {
+      const s = st.slice;
+      if (s.extreme >= 0.15 && s.event) { const em = EVENT_MODE[s.event], src = take(em, "short"); if (src) st.event = { name: s.event, mode: em, src, text: src.split("\n")[0] }; }
+    }
+    return out.filter((st) => st.lines.length || st.event);
     return out;
   }
 
@@ -169,14 +177,15 @@
       }
     }
     renderWhy();
-    const tb = $("slices"); tb.textContent = "";
-    for (const st of POEM) {
-      const s = st.slice, tr = document.createElement("tr");
-      for (const v of [MON[s.mon].slice(0, 3), pct(s.share), s.temp.toFixed(1) + " °C", s.soil, s.gpp.toFixed(2), (s.nee > 0 ? "+" : "") + s.nee.toFixed(2), pct(s.storing), s.length, st.x.image, st.x.feeling, s.extreme >= 0.1 ? `${s.event} ${pct(s.extreme)}` : "–"]) {
+    const tb = $("modestable"); tb.textContent = "";
+    A.modes.forEach((X, k) => {
+      const tr = document.createElement("tr"); if (k === cur) tr.className = "here";
+      const peak = [...X.slices].sort((a, b) => b.share - a.share).slice(0, 3).sort((a, b) => a.mon - b.mon).map((s) => short3(s.mon)).join(", ");
+      for (const v of [window.MODES[k].mood, X.months.toLocaleString(), pct(X.share), X.temp.toFixed(1) + " °C", X.soil, X.gpp.toFixed(2), (X.nee > 0 ? "+" : "") + X.nee.toFixed(2), pct(X.storing), pct(X.extreme), peak]) {
         const td = document.createElement("td"); td.textContent = v; tr.append(td);
       }
       tb.append(tr);
-    }
+    });
   }
   // ---------- plain-language explanation, written from this poem's own numbers ----------
   const RHYTHM_WHY = [
