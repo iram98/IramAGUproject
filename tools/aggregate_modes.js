@@ -38,6 +38,7 @@ for (let k = 0; k < 6; k++) {
   slices.sort((a, b) => a.mon - b.mon);
   let start = 0; for (let j = 0; j < slices.length; j++) { const prev = slices[(j - 1 + slices.length) % slices.length]; if ((slices[j].mon - prev.mon + 12) % 12 > 1) { start = j; break; } }
   out.modes.push({ months: R.length, share: +(R.length / rows.length).toFixed(3), storing: +(R.filter((x) => x.n < 0).length / R.length).toFixed(3),
+    temp: +med(R.map((x) => x.t)).toFixed(1), soil: Math.round(med(R.map((x) => x.sw))), extreme: +(R.filter((x) => x.event).length / R.length).toFixed(3),
     gpp: +med(R.map((x) => x.g)).toFixed(3), nee: +(R.reduce((s, x) => s + x.n, 0) / R.length).toFixed(3), feelings: top(R.map((x) => x.feeling)), images: top(R.map((x) => x.image)),
     slices: slices.slice(start).concat(slices.slice(0, start)) });
 }
