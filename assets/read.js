@@ -74,6 +74,10 @@
       const lo = gs[Math.floor(gs.length / 3)] ?? 0, hi = gs[Math.floor((2 * gs.length) / 3)] ?? 0;
       out.forEach((x) => { if (x.mode === k) x.length = x.g < lo ? "short" : x.g >= hi && hi > lo ? "long" : "medium"; });
     }
+    { // rhythm: how big this month's carbon swing is, against the ranch's own months
+      const ns = out.map((x) => Math.abs(x.n)).sort((a, b) => a - b), lo = ns[Math.floor(N / 3)], hi = ns[Math.floor((2 * N) / 3)];
+      out.forEach((x) => (x.swing = Math.abs(x.n) < lo ? "small" : Math.abs(x.n) >= hi ? "big" : "middle"));
+    }
     const comp = []; for (let y = 0; y < 24; y++) { let s = 0; for (let m = 3; m <= 8; m++) s += out[y * 12 + m].comp; comp.push(s / 6); }
     const chapters = segment(comp).map(([a, b]) => {
       const mean = comp.slice(a, b).reduce((u, v) => u + v, 0) / (b - a);
@@ -96,12 +100,50 @@
       if (x.i % 12 === 0 && yearOf(x.i) === x.chapter.from) out.push({ kind: "chapter", i: x.i, ch: x.chapter });
       if (x.i % 12 === 0) out.push({ kind: "year", i: x.i });
       if (x.i === 0 || x.state !== M[x.i - 1].state) out.push({ kind: "stanza", i: x.i });
-      out.push({ kind: "line", i: x.i, mode: x.mode, text: pick(x.mode, x.length, counters) });
-      if (x.event) { const em = EVENT_MODE[x.event]; out.push({ kind: "event", i: x.i, mode: em, name: x.event, text: pick(em, "short", counters) }); }
+      const src = pick(x.mode, x.length, counters), e = edit(src, x);
+      out.push({ kind: "line", i: x.i, mode: x.mode, src, text: e.text, steps: e.steps });
+      if (x.event) { const em = EVENT_MODE[x.event], src2 = pick(em, "short", counters); out.push({ kind: "event", i: x.i, mode: em, name: x.event, src: src2, text: src2.split("\n")[0], steps: ["interruption: one line, in the voice of another mode"] }); }
     }
     return out;
   }
   const isStanzaStart = (i) => i === 0 || M[i].state !== M[i - 1].state;
+
+  // ---------- the editor: the data reshapes Iram's lines, using only Iram's own words ----------
+  // Each element is one kind of edit. Nothing is added except spacing, line breaks, an ellipsis and repeats of Iram's words.
+  const SMALL = new Set(["the", "a", "an", "and", "of", "to", "in", "on", "with", "for", "is", "are", "has", "have", "been", "be", "it", "its", "that", "so"]);
+  const phrases = (t) => t.split("\n").flatMap((l) => l.split(/(?<=[.!?\/])\s+/)).map((s) => s.trim()).filter(Boolean);
+  const words = (l) => l.split(/\s+/).filter(Boolean);
+  function chunk(l, n) { const w = words(l), out = []; for (let k = 0; k < w.length; k += n) out.push(w.slice(k, k + n).join(" ")); return out; }
+  function edit(text, x) {
+    let u = phrases(text); const steps = [], total = u.length;
+    // Meter: growth sets how much of the passage the month can hold
+    const keep = x.length === "short" ? 1 : x.length === "medium" ? 2 : total;
+    if (total > keep) { u = u.slice(0, keep); steps.push(`meter: a ${x.length}-growth month keeps ${keep} of ${total} phrases`); }
+    else steps.push(`meter: a ${x.length}-growth month keeps the whole passage`);
+    // Imagery: the sensory palette weathers the words
+    if (x.image === "dry" || x.image === "parched") {
+      u = u.map((l) => words(l).filter((w, k) => k === 0 || !SMALL.has(w.toLowerCase().replace(/[^a-z']/g, ""))).join(" "));
+      steps.push(`imagery: ${x.image}, the small words dry out`);
+    } else if (x.image === "frozen") { u = u.map((l) => l.toLowerCase()); steps.push("imagery: frozen, the capitals fall away"); }
+    let lines = u;
+    if (x.image === "wet") { lines = [u.map((l) => l.replace(/[.!?\/]+$/, "")).join(", ") + "."]; steps.push("imagery: wet, the phrases run together"); }
+    // Rhythm: a big carbon swing breaks the line into short breaths; a small one lets it run
+    if (x.swing === "big") { lines = lines.flatMap((l) => chunk(l, 4)); steps.push("rhythm: big carbon swing, short breaths of four words"); }
+    else if (x.swing === "small") { lines = [lines.join(" ")]; steps.push("rhythm: small carbon swing, one unbroken line"); }
+    // Form: when the land grows but loses, a gap opens inside the line
+    if (x.state === "growing but losing") {
+      lines = lines.map((l) => { const w = words(l); if (w.length < 4) return l; const h = Math.ceil(w.length / 2); return w.slice(0, h).join(" ") + "      " + w.slice(h).join(" "); });
+      steps.push("form: growing but losing, a gap opens mid-line");
+    } else if (x.state.startsWith("barely")) { lines = lines.map((l) => "   " + l); steps.push("form: barely growing, the line steps back"); }
+    // Emotion: the feeling decides how the passage ends
+    const last = lines.length - 1, lw = words(lines[last].trim());
+    if (x.feeling === "loss" && lw.length > 3) { lines[last] = lines[last].replace(/\S+(\s+\S+)*$/, "") + lw.slice(0, Math.ceil(lw.length * 0.6)).join(" ") + " …"; steps.push("emotion: loss, the last line breaks off"); }
+    else if (x.feeling === "strain" && lw.length > 1) { lines.push(lw.slice(-2).join(" ").replace(/[.,!?\/]+$/, "") + ", " + lw.slice(-2).join(" ").replace(/[.,!?\/]+$/, "")); steps.push("emotion: strain, the last words repeat"); }
+    else if (x.feeling === "release" && lw.length > 2) { lines[last] = lines[last].replace(/\s*\S+\s*$/, ""); lines.push("            " + lw[lw.length - 1]); steps.push("emotion: release, the last word lets go"); }
+    else if (x.feeling === "abundance") steps.push("emotion: abundance, nothing is held back");
+    else steps.push("emotion: rest, left as it is");
+    return { text: lines.join("\n"), steps };
+  }
 
   // ---------- windows (photo or loop) ----------
   function fillFrame(el, k) {
@@ -202,6 +244,12 @@
       ["carbon", `NEE ${sg(x.n.toFixed(2))} g C/m²/day (${x.n < 0 ? "storing" : "losing"})`],
     ]);
     c.append(dl);
+    const line = POEM.find((p) => p.kind === "line" && p.i === sel);
+    if (line) {
+      const h4 = document.createElement("p"); h4.className = "num"; h4.textContent = "how the data edited this month's lines"; c.append(h4);
+      const ul = document.createElement("ul"); ul.className = "steps"; for (const st of line.steps) { const li = document.createElement("li"); li.textContent = st; ul.append(li); } c.append(ul);
+      const o = document.createElement("p"); o.className = "orig"; o.textContent = line.src; const oh = document.createElement("p"); oh.className = "num"; oh.textContent = "Iram's passage, before editing"; c.append(oh, o);
+    }
     if (x.event) { const n = document.createElement("p"); n.className = "note"; n.textContent = `Extreme month: ${x.event}. An extra passage interrupts the stanza.`; c.append(n); }
   }
 
