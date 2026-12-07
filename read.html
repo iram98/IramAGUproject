@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Poetry on Range · Read the range</title>
+  <meta name="description" content="Read the poem month by month, in the voice of whichever soil mode a Montana ranch was in." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Courier+Prime&display=swap" />
+  <link rel="stylesheet" href="assets/site.css?v=1796700000" />
+  <link rel="stylesheet" href="assets/read.css?v=1796700000" />
+</head>
+<body>
+  <main class="readpage">
+    <header class="rhead">
+      <p class="kicker"><a href="./" class="back">← Poetry on Range</a> · RangeSTAR · Montana · 2002–2025</p>
+      <h1 class="rtitle">Read <i>the</i> range</h1>
+      <p class="lede">Pick a ranch, set the air and the soil, and go to the months that felt like that. Then read on: each month speaks in the voice of the soil it had.</p>
+    </header>
+
+    <section class="setup" aria-label="Choose a ranch and a mode">
+      <div class="controls">
+        <div class="dial">
+          <label for="ranch"><span>Ranch</span></label>
+          <select id="ranch" class="pick"></select>
+        </div>
+        <div class="dial">
+          <label for="temp"><span>Air temperature</span> <output id="temp-out" class="mono"></output></label>
+          <input id="temp" type="range" min="-15" max="25" step="1" value="19" />
+          <div class="ticks" aria-hidden="true"><span>cold</span><span>mild</span><span>hot</span></div>
+        </div>
+        <div class="dial">
+          <label for="soil"><span>Soil moisture</span> <output id="soil-out" class="mono"></output></label>
+          <input id="soil" type="range" min="0" max="100" step="1" value="25" />
+          <div class="ticks two" aria-hidden="true"><span>dry</span><span>wet</span></div>
+        </div>
+        <p class="note">Soil moisture is ranked against the ranch's own history: 0 is its driest month, 100 its wettest.</p>
+      </div>
+
+      <figure class="modecard" id="modecard">
+        <div class="frame big" id="mode-frame"></div>
+        <figcaption>
+          <p class="num" id="mode-num"></p>
+          <h2 class="mood" id="mode-mood"></h2>
+          <dl id="mode-facts"></dl>
+          <div class="acts">
+            <button type="button" class="act" id="go">Take me to the closest month</button>
+            <button type="button" class="act ghost" id="another">Another month like this →</button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="reader" aria-label="The poem">
+      <nav class="rnav" aria-label="Move through the poem">
+        <div class="chapters" id="chapters"></div>
+        <div class="row">
+          <button type="button" class="act ghost" id="prevY">← year</button>
+          <select id="year" class="pick" aria-label="Year"></select>
+          <button type="button" class="act ghost" id="nextY">year →</button>
+          <button type="button" class="act ghost" id="prevS">← stanza</button>
+          <button type="button" class="act ghost" id="nextS">stanza →</button>
+          <button type="button" class="act" id="play">Play from here</button>
+          <label class="mono symlab">symbol
+            <select id="symbol" class="pick"><option value="soc">soil carbon, over decades</option><option value="ledger">carbon breathed this year</option></select>
+          </label>
+        </div>
+      </nav>
+
+      <div class="readgrid">
+        <div class="poem" id="poem" aria-live="polite"></div>
+        <aside class="side">
+          <div class="frame window" id="win"><span class="tag" id="win-tag"></span></div>
+          <div class="card" id="card"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="howto" aria-label="How the poem is built">
+      <h2>How the poem is built</h2>
+      <dl class="elements">
+        <div><dt>Form &amp; structure</dt><dd>Each month speaks in its soil mode's voice. A new stanza starts when the land changes state (growth and carbon together). Chapters mark lean, steady and green eras. Extreme months interrupt with an extra passage, in red.</dd></div>
+        <div><dt>Meter &amp; rhythm</dt><dd>Within a mode, the bigger-growth months take the longer passages and the quiet ones the short. The ink darkens with growth. On Play, months with a big carbon swing stay up to three times longer.</dd></div>
+        <div><dt>Imagery</dt><dd>Each month has a sensory palette (frozen, wet, mild, hot, dry, parched) from soil moisture, air dryness, rain in the two months before and temperature. It washes the paper behind the line.</dd></div>
+        <div><dt>Symbolism</dt><dd>The rule under each year. Switch the symbol: soil carbon over decades, or the carbon the land breathed in or out that year.</dd></div>
+        <div><dt>Emotion</dt><dd>Each month carries a feeling: rest, abundance, strain, release or loss, from its state, its growth against the usual, and what held growth back.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data: RangeSTAR model outputs and covariates for 64 WWF/RSVP ranches in Montana, monthly 2002–2025.</p>
+    <p>Poem, voices and words by Iram.</p>
+  </footer>
+
+  <script src="assets/modes.js?v=1796700000"></script>
+  <script src="assets/voices.js?v=1796700000"></script>
+  <script src="assets/read.js?v=1796700000"></script>
+</body>
+</html>

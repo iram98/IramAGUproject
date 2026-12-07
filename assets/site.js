@@ -24,6 +24,7 @@
     const t = +temp.value, w = +soil.value;
     $("temp-out").textContent = `${t} °C`;
     $("soil-out").textContent = `${w} / 100`;
+    $("read-link").href = `read.html?t=${t}&w=${w}`;
     temp.style.setProperty("--p", ((t + 15) / 40) * 100 + "%");
     soil.style.setProperty("--p", w + "%");
     const i = modeOf(t, w);
