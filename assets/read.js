@@ -1,4 +1,5 @@
-// Read the range: pick a ranch and a soil mode, go to the real months that matched, and read on.
+// Read the range: the poem first, starting at the month that felt like the landing page's sliders.
+// Everything else (ranch, navigation, how each line was chosen) sits under the "How this poem was made" toggle.
 // Data: assets/ranches.json (RangeSTAR monthly values per ranch, Jan 2002 – Dec 2025).
 // Words: assets/voices.js (Iram's passages per mode). Mode text: assets/modes.js.
 (function () {
@@ -35,7 +36,7 @@
   });
 
   let D = null, ranch = null, M = [], CH = [], POEM = [], sel = 0, symbol = "soc";
-  let matches = [], mi = 0, playing = false, timer = null;
+  let playing = false, timer = null;
 
   // ---------- per-month reading of the data ----------
   function segment(x, pen = 0.8, minlen = 3) {
@@ -117,28 +118,19 @@
     }
   }
 
-  // ---------- setup panel ----------
   function setFacts(dl, rows) {
     dl.textContent = "";
     for (const [a, b] of rows) { const d = document.createElement("div"); const dt = document.createElement("dt"); dt.textContent = a; const dd = document.createElement("dd"); dd.textContent = b; d.append(dt, dd); dl.append(d); }
   }
-  function onSlide() {
-    const t = +$("temp").value, w = +$("soil").value, k = modeOf(t, w), m = window.MODES[k];
-    $("temp-out").textContent = `${t} °C`; $("soil-out").textContent = `${w} / 100`;
-    $("temp").style.setProperty("--p", ((t + 15) / 40) * 100 + "%"); $("soil").style.setProperty("--p", w + "%");
-    matches = M.filter((x) => x.mode === k).map((x) => ({ i: x.i, d: Math.hypot((x.t - t) / 8, (x.sw - w) / 25) })).sort((a, b) => a.d - b.d).map((o) => o.i);
-    mi = 0;
-    fillFrame($("mode-frame"), k);
-    $("mode-num").textContent = `Mode ${k + 1} · ${m.name}`;
-    $("mode-mood").textContent = m.mood;
-    const r = RANGES[k];
-    setFacts($("mode-facts"), [["air", r[0]], ["soil moisture", r[1]], ["growth (GPP)", r[2]], ["carbon (NEE)", r[3]], ["on this ranch", `${matches.length} of 288 months`], ["passages", BANK[k].length]]);
-    $("go").disabled = !matches.length; $("go").textContent = matches.length ? "Take me to the closest month" : "This ranch never felt like this";
-    $("another").disabled = matches.length < 2;
+  // the landing page passes its slider values (read.html?t=19&w=25): start at the month on this ranch that felt most like that
+  const q = new URLSearchParams(location.search);
+  const T = q.has("t") ? +q.get("t") : null, W = q.has("w") ? +q.get("w") : null;
+  function startMonth() {
+    if (T === null || W === null || isNaN(T) || isNaN(W)) return 0;
+    const k = modeOf(T, W);
+    const best = M.filter((x) => x.mode === k).sort((a, b) => Math.hypot((a.t - T) / 8, (a.sw - W) / 25) - Math.hypot((b.t - T) / 8, (b.sw - W) / 25))[0];
+    return best ? best.i : 0;
   }
-  $("go").addEventListener("click", () => { mi = 0; select(matches[0]); });
-  $("another").addEventListener("click", () => { mi = (mi + 1) % matches.length; select(matches[mi]); });
-  $("temp").addEventListener("input", onSlide); $("soil").addEventListener("input", onSlide);
 
   // ---------- the poem ----------
   function symbolValue(i) {
@@ -155,6 +147,9 @@
   function renderPoem(scroll) {
     const y = yearOf(sel), box = $("poem"); box.textContent = "";
     let stanza = null, selEl = null;
+    const yt = document.createElement("h1"); yt.className = "yeartitle"; yt.textContent = String(y); box.append(yt);
+    $("yearlabel").textContent = `${ranch} · ${y}`;
+    $("prevY").disabled = y <= 2002; $("nextY").disabled = y >= 2025;
     for (const p of POEM) {
       if (yearOf(p.i) !== y) continue;
       if (p.kind === "chapter") { const h = document.createElement("p"); h.className = "chapterhead"; h.textContent = `Chapter · ${p.ch.from}–${p.ch.to} · ${p.ch.kind} years`; box.append(h); stanza = null; continue; }
@@ -222,25 +217,22 @@
   function step() { if (sel >= N - 1) { stop(); return; } select(sel + 1); timer = setTimeout(step, 1600 * pace(sel)); }
   function stop() { playing = false; clearTimeout(timer); $("play").textContent = "Play from here"; }
   $("play").addEventListener("click", () => { if (playing) stop(); else { playing = true; $("play").textContent = "Pause"; timer = setTimeout(step, 1600 * pace(sel)); } });
-  $("prevY").addEventListener("click", () => select(sel - 12)); $("nextY").addEventListener("click", () => select(sel + 12));
   $("prevS").addEventListener("click", () => stanzaStep(-1)); $("nextS").addEventListener("click", () => stanzaStep(1));
   for (let y = 2002; y <= 2025; y++) $("year").add(new Option(String(y), String(y)));
   $("year").addEventListener("change", (e) => select((+e.target.value - 2002) * 12 + (sel % 12)));
   $("symbol").addEventListener("change", (e) => { symbol = e.target.value; select(sel, false); });
 
-  function loadRanch(name) { stop(); ranch = name; ({ M, chapters: CH } = compute(D[name])); POEM = compose(); onSlide(); }
-  $("ranch").addEventListener("change", (e) => { loadRanch(e.target.value); select(matches[0] ?? 0); });
-
-  // the landing page passes its slider values: read.html?t=19&w=25
-  const q = new URLSearchParams(location.search);
-  if (q.has("t")) $("temp").value = q.get("t");
-  if (q.has("w")) $("soil").value = q.get("w");
+  function loadRanch(name) { stop(); ranch = name; ({ M, chapters: CH } = compute(D[name])); POEM = compose(); }
+  $("ranch").addEventListener("change", (e) => { loadRanch(e.target.value); select(startMonth(), false); });
+  $("info").addEventListener("toggle", () => document.body.classList.toggle("show", $("info").open));
+  $("prevY").addEventListener("click", () => select((yearOf(sel) - 2003) * 12, false));
+  $("nextY").addEventListener("click", () => { select((yearOf(sel) - 2001) * 12, false); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); });
 
   fetch("assets/ranches.json" + V).then((r) => r.json()).then((data) => {
     D = data;
     const names = Object.keys(D).sort((a, b) => a.localeCompare(b));
     for (const n of names) $("ranch").add(new Option(n, n));
     const first = names.includes(q.get("ranch")) ? q.get("ranch") : names.includes("H6 Mill Iron") ? "H6 Mill Iron" : names[0];
-    $("ranch").value = first; loadRanch(first); select(matches[0] ?? 0, false);
+    $("ranch").value = first; loadRanch(first); select(startMonth(), false);
   }).catch(() => { $("poem").textContent = "The ranch data could not be loaded."; });
 })();
