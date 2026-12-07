@@ -1,0 +1,85 @@
+/* Read the range: the poem first, everything else under one toggle. Same style as the landing page. */
+:root {
+  --i-frozen: #9fb7d6; --i-wet: #7fa3b8; --i-mild: #a8b48a; --i-hot: #e0a46e; --i-dry: #d6b875; --i-parched: #c98a62;
+  --rule: #cdbba6;
+}
+.readpage { max-width: 46rem; display: grid; gap: clamp(28px, 4vw, 44px); }
+.back { text-decoration: none; border-bottom: 1px solid var(--frame); }
+.back:hover, .back:focus-visible { color: var(--frame); }
+
+/* ---------- the poem ---------- */
+.poem { display: grid; gap: 30px; min-height: 60vh; align-content: start; }
+.yeartitle { font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; margin: 0; }
+.yeartitle i { color: var(--frame); font-size: .6em; }
+.poem .stanza { display: grid; gap: 14px; font-size: clamp(1.15rem, 2.2vw, 1.3rem); padding-left: 0; border-left: none; }
+.ml {
+  display: block; width: 100%; text-align: left; font: inherit; color: inherit;
+  border: none; border-radius: 0; background: none; cursor: pointer; padding: 0;
+}
+.ml .txt { white-space: pre-line; overflow-wrap: anywhere; }
+.ml.event .txt { font-style: italic; color: var(--red); }
+.ml:focus-visible { outline: 1.5px solid var(--frame); outline-offset: 4px; }
+.ml .meta, .st-h, .chapterhead, .yearhead, .ml .when { display: none; }
+
+/* with the toggle open: the workings appear around the lines */
+.show .ml { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 12px; padding: 6px 10px 8px 6px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wash) 30%, transparent), transparent 85%); }
+.show .ml.sel { outline: 1.4px solid var(--frame); }
+.show .ml.event { background: none; border-left: 1px dashed var(--red); }
+.show .ml .when { display: block; font-family: var(--f-mono); font-size: .72rem; color: var(--ink-2); padding-top: .35em; }
+.show .ml .meta { display: block; margin-top: 4px; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .04em; color: var(--ink-2); }
+.show .poem .stanza { padding-left: 14px; border-left: 2px solid var(--frame); gap: 10px; }
+.show .st-h { display: block; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.show .chapterhead { display: block; font-family: var(--f-caps); font-size: 1.2rem; letter-spacing: .04em; border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin: 0; }
+.show .yearhead { display: grid; gap: 6px; }
+.symrule { height: 3px; background: #ddd0bf; position: relative; }
+.symrule i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pencil); }
+
+/* ---------- turning the page ---------- */
+.turn { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.turnbtn { font-family: var(--f-display); font-style: italic; font-size: 1.1rem; background: none; border: none; border-bottom: 1px solid var(--frame); color: var(--ink); padding: 0 0 2px; cursor: pointer; }
+.turnbtn:disabled { opacity: .35; cursor: default; }
+.turnbtn:focus-visible { outline: 1.5px solid var(--frame); outline-offset: 3px; }
+#yearlabel { color: var(--ink-2); }
+
+/* ---------- the toggle ---------- */
+.info { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; }
+.info summary { cursor: pointer; font-family: var(--f-mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.info summary:focus-visible { outline: 1.5px solid var(--frame); outline-offset: 3px; }
+.infobody { display: grid; gap: 18px; padding-top: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.symlab { display: flex; gap: 8px; align-items: baseline; color: var(--ink-2); }
+.pick { font-family: var(--f-mono); font-size: .88rem; color: var(--ink); background: transparent; border: none; border-bottom: 1.4px solid var(--frame); border-radius: 0; padding: 3px 2px; max-width: 100%; cursor: pointer; }
+#ranch { max-width: 16rem; }
+.chapters { display: flex; flex-wrap: wrap; gap: 10px; }
+.chapters button { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; background: transparent; color: var(--ink-2); border: none; border-bottom: 1px solid transparent; padding: 2px 0; cursor: pointer; }
+.chapters button.cur { color: var(--ink); border-bottom-color: var(--frame); }
+.act { font-family: var(--f-mono); font-size: .8rem; color: var(--paper); background: var(--frame); border: 1.4px solid var(--frame); border-radius: 0; padding: 5px 11px; cursor: pointer; }
+.act.ghost { background: transparent; color: var(--ink); }
+.act:hover, .act:focus-visible { box-shadow: 3px 3px 0 -1px var(--ink); }
+.readgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+.frame.window { aspect-ratio: 4 / 3; transform: rotate(.6deg); }
+.frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame.window .tag { z-index: 1; font-size: .72rem; }
+.card { display: grid; gap: 8px; min-width: 0; }
+.card h3 { font-size: 1.3rem; }
+.card dl { grid-template-columns: minmax(0, 1fr); }
+.card dl div { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 8px; }
+.elements { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 14px 28px; font-family: var(--f-display); font-size: .96rem; }
+.elements dt { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+
+@media (max-width: 600px) {
+  .readgrid { grid-template-columns: minmax(0, 1fr); }
+  .show .ml { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+.steps { margin: 0; padding-left: 1.1em; font-family: var(--f-mono); font-size: .74rem; color: var(--ink-2); display: grid; gap: 2px; }
+.orig { white-space: pre-line; font-style: italic; color: var(--ink-2); margin: 0; border-left: 1px solid var(--rule); padding-left: 10px; }
+
+.yeartitle { font-style: italic; }
+.poem > .num { margin: 0 0 -18px; }
+.turnbtn { text-transform: lowercase; }
+.tablebox { overflow-x: auto; }
+table.slices { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: .72rem; }
+table.slices th, table.slices td { text-align: left; padding: 4px 8px; border-bottom: 1px dotted #b9ab9a; white-space: nowrap; }
+table.slices th { color: var(--ink-2); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
