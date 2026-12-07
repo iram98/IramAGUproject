@@ -50,18 +50,18 @@
     const steps = [], r = RHYTHM[x.mode];
     let sents = sentences(text);
     const total = sents.length, keep = x.length === "short" ? 1 : x.length === "medium" ? 2 : total;
-    if (total > keep) { sents = sents.slice(0, keep); steps.push(`${x.length === "short" ? "little" : "some"} growth this month, so ${keep} of your ${total} sentences are kept`); }
-    else steps.push(`${x.length === "long" ? "strong" : x.length === "medium" ? "some" : "little"} growth this month, so the whole passage is kept`);
+    if (total > keep) { sents = sents.slice(0, keep); steps.push(`meter: ${x.length} (${x.length === "short" ? "little" : "some"} growth), so ${keep} of your ${total} sentences are kept`); }
+    else steps.push(`meter: ${x.length} (${x.length === "long" ? "strong" : x.length === "medium" ? "some" : "little"} growth), so the whole passage is kept`);
     let lines;
-    if (r === "build") { lines = sents.flat(); steps.push("your own line breaks are kept, to build like awakening"); }
-    else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("lines run together, full like abundance"); }
+    if (r === "build") { lines = sents.flat(); steps.push("rhythm: your own line breaks are kept, building like awakening"); }
+    else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("rhythm: lines run together, full like abundance"); }
     else if (r === "tense") {
       lines = sents.flat().flatMap((l) => { const m = l.match(/^(.{20,}?),?\s+(but|and yet|and)\s+(.{12,})$/); return m ? [m[1] + ",", m[2] + " " + m[3]] : [l]; });
-      steps.push("long lines split where they turn, like strain");
-    } else { lines = sents.flat(); steps.push("one phrase to a line, slow and still"); }
+      steps.push("rhythm: long lines split where they turn, like strain");
+    } else { lines = sents.flat(); steps.push("rhythm: one phrase to a line, slow and still"); }
     const k = lines.length - 1;
-    if (x.feeling === "loss" || r === "trail") { lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…"); steps.push(x.feeling === "loss" ? "the land is losing carbon, so the last line trails off" : "fading, so the last line trails off"); }
-    else { if (!/[.!?…]$/.test(lines[k])) lines[k] = lines[k].replace(/[,;:]*$/, "."); steps.push(`feeling: ${x.feeling}`); }
+    if (x.feeling === "loss" || r === "trail") { lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…"); steps.push(`emotion: ${x.feeling}, so the last line trails off`); }
+    else { if (!/[.!?…]$/.test(lines[k])) lines[k] = lines[k].replace(/[,;:]*$/, "."); steps.push(`emotion: ${x.feeling}`); }
     return { text: lines.join("\n"), steps };
   }
 
@@ -134,7 +134,7 @@
         const body = document.createElement("span"); body.textContent = l.text || "(no passage yet for this mode)";
         if (!l.event) { const a = 0.55 + 0.45 * Math.min(1, s.gpp / gmax); body.style.color = `color-mix(in srgb, var(--ink) ${Math.round(a * 100)}%, transparent)`; }
         const meta = document.createElement("span"); meta.className = "meta";
-        meta.textContent = l.event ? `${pct(s.extreme)} of these months had ${EVENT_WORD[l.name] || l.name}, so this line breaks in` : l.steps.join(" · ");
+        meta.textContent = l.event ? `form: an extreme month interrupts. ${pct(s.extreme)} of these months had ${EVENT_WORD[l.name] || l.name}` : l.steps.join(" · ");
         tx.append(body, meta); b.append(w, tx); wrap.append(b);
         if (!l.event) b.addEventListener("click", () => { selected = [si, l.li]; render(); });
       }
@@ -200,34 +200,47 @@
   const list = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   function renderWhy() {
     const m = window.MODES[cur], M = A.modes[cur], box = $("why"); box.textContent = "";
-    const paras = [];
     const months = POEM.map((st) => MON[st.slice.mon]);
     const big = POEM.reduce((a, b) => (b.slice.share > a.slice.share ? b : a));
-    paras.push(["Why these stanzas",
-      `${m.mood} is the ${m.name.toLowerCase()} mode. Across all 64 ranches from 2002 to 2025, ${M.months.toLocaleString()} months (${pct(M.share)} of all months) fell in it. ` +
-      `It mostly happens in ${list(months)}, so the poem has ${POEM.length === 1 ? "one stanza" : POEM.length + " stanzas"}, one for each of those months, in the order they come in the year. ` +
-      (POEM.length > 1 ? `${MON[big.slice.mon]} holds the largest share of this mode's months (${pct(big.slice.share)}), so its stanza holds the most lines.` : "")]);
     const used = POEM.reduce((n, st) => n + st.lines.length + (st.event && st.event.mode === cur ? 1 : 0), 0);
-    paras.push(["Why it is this long",
-      `You wrote ${BANK[cur].length} passages for this mode, and none is repeated in the poem, so it uses ${used === BANK[cur].length ? "all of them" : used + " of them"}.`]);
-    const byLen = { long: [], medium: [], short: [] }; POEM.forEach((st) => byLen[st.slice.length].push(short3(st.slice.mon)));
-    const lenTxt = [["long", "the whole passage"], ["medium", "two sentences"], ["short", "one sentence"]].filter(([k]) => byLen[k].length).map(([k, t]) => `${list(byLen[k])} ${byLen[k].length > 1 ? "keep" : "keeps"} ${t}`);
-    paras.push(["Why some passages are cut",
-      `Plant growth (GPP) decides how much of each passage is kept: the more the land grows that month, the more of your words stay. ${lenTxt.join("; ")}.`]);
-    paras.push(["Why the lines break like this", RHYTHM_WHY[cur]]);
+    const ev = POEM.filter((st) => st.event);
+    const by = (f) => { const o = {}; POEM.forEach((st) => (o[f(st)] = o[f(st)] || []).push(st)); return o; };
+    const mons = (sts) => list(sts.map((st) => short3(st.slice.mon)));
+    const verb = (sts, one, many) => (sts.length > 1 ? many : one);
+
+    // 1. form & structure: stanza on state change, chapters, extreme months interrupt
+    const form =
+      `${m.mood} is the ${m.name.toLowerCase()} mode: ${M.months.toLocaleString()} months (${pct(M.share)} of all months on the 64 ranches, 2002–2025). ` +
+      `A new stanza starts each time the land changes state, so each stanza is one month the mode lives in: ${list(months)}, in the order they come in the year. ` +
+      (POEM.length > 1 ? `${MON[big.slice.mon]} holds the largest share of the mode (${pct(big.slice.share)}), so its stanza is the longest. ` : "") +
+      `You wrote ${BANK[cur].length} passages for this mode, and none repeats, so the poem uses ${used === BANK[cur].length ? "all of them" : used}. ` +
+      (ev.length
+        ? "Extreme months interrupt. " + ev.map((st) => `In ${MON[st.slice.mon]}, ${pct(st.slice.extreme)} of these months had ${EVENT_WORD[st.event.name] || st.event.name}, so ${st.event.mode === cur ? "one extra short line of this mode" : `a line from \u201c${window.MODES[st.event.mode].mood}\u201d`} breaks in, in red.`).join(" ")
+        : "No month had enough extremes (at least 15% of its months) to interrupt, so there is no red line.");
+
+    // 2. meter & rhythm: GPP sets short / medium / long; each mode keeps its own pace
+    const byLen = by((st) => st.slice.length);
+    const lenTxt = [["long", "the whole passage"], ["medium", "two sentences"], ["short", "one sentence"]].filter(([k]) => byLen[k]).map(([k, t]) => `${mons(byLen[k])} ${verb(byLen[k], "is", "are")} ${k} and ${verb(byLen[k], "keeps", "keep")} ${t}`);
+    const meter = `Growth (GPP) sets the meter: the more the land grows that month, the more of your words stay. ${lenTxt.join("; ")}. Rhythm: ${RHYTHM_WHY[cur]}`;
+
+    // 3. imagery: palette frozen / wet / mild / hot / dry / parched
+    const byImg = by((st) => st.x.image);
+    let imagery = `The palette comes from the soil and that month's air: ` + Object.entries(byImg).map(([im, sts]) => `${mons(sts)} ${verb(sts, "is", "are")} ${im} (${list(sts.map((st) => st.slice.temp.toFixed(0) + " °C"))})`).join("; ") + `. That palette tints the paper behind each stanza and picks the photo above.`;
     if (POEM.length > 1) {
       const hi = POEM.reduce((a, b) => (b.slice.gpp > a.slice.gpp ? b : a)), lo = POEM.reduce((a, b) => (b.slice.gpp < a.slice.gpp ? b : a));
-      if (hi !== lo) paras.push(["Why some lines are darker", `The ink darkens with growth. ${MON[hi.slice.mon]} grows the most (GPP ${hi.slice.gpp.toFixed(2)}), so it is darkest; ${MON[lo.slice.mon]} grows the least (GPP ${lo.slice.gpp.toFixed(2)}), so it is palest.`]);
+      if (hi !== lo) imagery += ` The ink darkens with growth, so ${MON[hi.slice.mon]} is darkest and ${MON[lo.slice.mon]} is palest.`;
     }
-    const byFeel = {}; POEM.forEach((st) => (byFeel[st.x.feeling] = byFeel[st.x.feeling] || []).push(st));
-    paras.push(["Why it feels this way",
-      Object.entries(byFeel).map(([f, sts]) => `${list(sts.map((st) => short3(st.slice.mon)))} ${sts.length > 1 ? "read" : "reads"} as ${f}: ${FEEL_WHY[f === "release" && sts.every((st) => st.slice.storing < 0.4) ? "letgo" : f]} (stored carbon in ${list(sts.map((st) => pct(st.slice.storing)))} of months).`).join(" ") +
-      " The thin bar over each stanza shows that share."]);
-    const ev = POEM.filter((st) => st.event);
-    paras.push(["Why there is a red line", ev.length
-      ? ev.map((st) => `In ${MON[st.slice.mon]}, ${pct(st.slice.extreme)} of these months had ${EVENT_WORD[st.event.name] || st.event.name}, so ${st.event.mode === cur ? "one extra short line of this mode breaks in" : `a line from \u201c${window.MODES[st.event.mode].mood}\u201d breaks in`}, in red.`).join(" ")
-      : "No month in this mode had enough extreme weather (at least 15% of its months) to break in, so there is no red line."]);
-    for (const [t, d] of paras) { const p = document.createElement("p"); const b = document.createElement("b"); b.textContent = t + ". "; p.append(b, d); box.append(p); }
+
+    // 4. symbolism: soil carbon
+    const symbol = `Soil carbon is the symbol. The thin bar over each stanza fills with how often the land took carbon in and stored it: ` +
+      POEM.map((st) => `${short3(st.slice.mon)} ${pct(st.slice.storing)}`).join(", ") + `. Across the whole mode the land stored carbon in ${pct(M.storing)} of months.`;
+
+    // 5. emotion: rest / abundance / strain / release / loss
+    const emotion = Object.entries(by((st) => st.x.feeling)).map(([f, sts]) => `${mons(sts)} ${verb(sts, "provokes", "provoke")} ${f}: ${FEEL_WHY[f === "release" && sts.every((st) => st.slice.storing < 0.4) ? "letgo" : f]}.`).join(" ") +
+      (cur === 3 ? " Every stanza ends trailing off." : POEM.some((st) => st.x.feeling === "loss") ? " In loss the last line trails off." : "");
+
+    const paras = [["Form & structure", form], ["Meter & rhythm", meter], ["Imagery", imagery], ["Symbolism", symbol], ["Emotion", emotion]];
+    paras.forEach(([t, d], i) => { const p = document.createElement("p"); const b = document.createElement("b"); b.textContent = `${i + 1}. ${t}`; p.append(b, document.createElement("br"), d); box.append(p); });
   }
   function show(k) { cur = (k + 6) % 6; selected = null; POEM = compose(cur, A); render(); }
 
