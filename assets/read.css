@@ -83,3 +83,9 @@
 table.slices { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: .72rem; }
 table.slices th, table.slices td { text-align: left; padding: 4px 8px; border-bottom: 1px dotted #b9ab9a; white-space: nowrap; }
 table.slices th { color: var(--ink-2); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
+
+.whyhead { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.35rem; margin: 22px 0 6px; }
+.why p { font-family: var(--f-display); font-size: 1.02rem; line-height: 1.5; margin: 0 0 10px; max-width: 42rem; }
+.why b { font-family: var(--f-mono); font-weight: 400; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; }
+.numbers { margin: 14px 0; border-top: 1px dotted currentColor; padding-top: 10px; }
+.numbers > summary { cursor: pointer; font-family: var(--f-mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
