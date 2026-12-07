@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Poetry on Range · Read the range</title>
-  <meta name="description" content="The poem, month by month, in the voice of whichever soil mode a Montana ranch was in." />
+  <meta name="description" content="One poem for each of the six soil modes, shaped by every month of 64 Montana ranches." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Courier+Prime&display=swap" />
-  <link rel="stylesheet" href="assets/site.css?v=1796700400" />
-  <link rel="stylesheet" href="assets/read.css?v=1796700400" />
+  <link rel="stylesheet" href="assets/site.css?v=1796700500" />
+  <link rel="stylesheet" href="assets/read.css?v=1796700500" />
 </head>
 <body>
   <main class="readpage">
@@ -17,7 +17,7 @@
 
     <article class="poem" id="poem" aria-live="polite" aria-label="The poem"></article>
 
-    <nav class="turn" aria-label="Turn the page">
+    <nav class="turn" aria-label="Other modes">
       <button type="button" class="turnbtn" id="prevY">← earlier</button>
       <span class="mono" id="yearlabel"></span>
       <button type="button" class="turnbtn" id="nextY">later →</button>
@@ -26,40 +26,31 @@
     <details class="info" id="info">
       <summary>How this poem was made</summary>
       <div class="infobody">
-        <div class="row">
-          <label class="mono symlab" for="ranch">ranch <select id="ranch" class="pick"></select></label>
-          <label class="mono symlab" for="year">year <select id="year" class="pick"></select></label>
-          <label class="mono symlab" for="symbol">symbol
-            <select id="symbol" class="pick"><option value="soc">soil carbon, over decades</option><option value="ledger">carbon breathed this year</option></select>
-          </label>
-        </div>
-        <div class="chapters" id="chapters"></div>
-        <div class="row">
-          <button type="button" class="act ghost" id="prevS">← stanza</button>
-          <button type="button" class="act ghost" id="nextS">stanza →</button>
-          <button type="button" class="act" id="play">Play from here</button>
-        </div>
-
         <div class="readgrid">
           <div class="frame window" id="win"><span class="tag" id="win-tag"></span></div>
           <div class="card" id="card"></div>
         </div>
 
-        <p class="lede">The words are Iram's, proofread for spelling and grammar. Each month the data shapes them gently, in the mood of its mode: how much of a passage the month keeps, where the lines break, and whether the end trails off. No words are changed or added.</p>
+        <p class="lede">The words are Iram's, proofread for spelling and grammar. Each poem belongs to one soil mode and is shaped by every month, on all 64 ranches from 2002 to 2025, that fell in that mode. Click a line to see how the data shaped it.</p>
+        <div class="tablebox"><table class="slices">
+          <thead><tr><th>Stanza</th><th>Share</th><th>Air</th><th>Soil</th><th>GPP</th><th>NEE</th><th>Storing</th><th>Meter</th><th>Imagery</th><th>Feeling</th><th>Extremes</th></tr></thead>
+          <tbody id="slices"></tbody>
+        </table></div>
+
         <dl class="elements">
-          <div><dt>Form &amp; structure</dt><dd>Each month speaks in its soil mode's voice. A new stanza starts when the land changes state (growth and carbon together). Chapters mark lean, steady and green eras. Extreme months interrupt with one extra line, in red.</dd></div>
-          <div><dt>Meter &amp; rhythm</dt><dd>Growth sets how much of a passage a month keeps: one line, two, or all of it. Each mode has its own rhythm: dormant and bare months take one phrase to a line, awakening keeps Iram's own breaks, abundance runs the lines together, strain splits long lines where they turn. The ink darkens with growth.</dd></div>
-          <div><dt>Imagery</dt><dd>Each month has a sensory palette (frozen, wet, mild, hot, dry, parched) from soil moisture, air dryness, recent rain and temperature. It washes the paper behind the line when this panel is open.</dd></div>
-          <div><dt>Symbolism</dt><dd>The rule under each year. Switch the symbol: soil carbon over decades, or the carbon the land breathed in or out that year.</dd></div>
-          <div><dt>Emotion</dt><dd>Each month carries a feeling: rest, abundance, strain, release or loss. In a month of loss, and in every fading month, the last line trails off.</dd></div>
+          <div><dt>Form &amp; structure</dt><dd>One poem per mode. Each stanza is a calendar month the mode lives in, in the order the mode passes through the year. The bigger that month's share of the mode, the more of Iram's passages its stanza holds. If at least 15% of those months were extreme, a line from another mode interrupts, in red.</dd></div>
+          <div><dt>Meter &amp; rhythm</dt><dd>Growth (GPP) in that month sets how much of a passage is kept: one sentence, two, or all of it. Each mode has its own rhythm: one phrase to a line for dormant, bare and fading; Iram's own breaks for awakening; long running lines for abundance; long lines split where they turn for strain. The ink darkens with growth.</dd></div>
+          <div><dt>Imagery</dt><dd>Each stanza's palette (frozen, wet, mild, hot, dry, parched) comes from the mode's soil and that month's temperature. It washes the paper behind the lines when this panel is open.</dd></div>
+          <div><dt>Symbolism</dt><dd>The rule over each stanza: how many of those months the land breathed carbon in (stored it).</dd></div>
+          <div><dt>Emotion</dt><dd>Each stanza's feeling comes from its growth and how often it stored carbon: rest, abundance, release, strain or loss. In loss, and in every fading stanza, the last line trails off.</dd></div>
         </dl>
-        <p class="note">Data: RangeSTAR model outputs and covariates for 64 WWF/RSVP ranches in Montana, monthly 2002–2025. Poem, voices and words by Iram.</p>
+        <p class="note">Data: RangeSTAR model outputs and covariates for 64 WWF/RSVP ranches in Montana, monthly 2002–2025 (18,432 ranch-months). Poem, voices and words by Iram.</p>
       </div>
     </details>
   </main>
 
-  <script src="assets/modes.js?v=1796700400"></script>
-  <script src="assets/voices.js?v=1796700400"></script>
-  <script src="assets/read.js?v=1796700400"></script>
+  <script src="assets/modes.js?v=1796700500"></script>
+  <script src="assets/voices.js?v=1796700500"></script>
+  <script src="assets/read.js?v=1796700500"></script>
 </body>
 </html>

@@ -1,30 +1,16 @@
-// Read the range: the poem first, starting at the month that felt like the landing page's sliders.
-// Everything else (ranch, navigation, how each line was chosen) sits under the "How this poem was made" toggle.
-// Data: assets/ranches.json (RangeSTAR monthly values per ranch, Jan 2002 – Dec 2025).
-// Words: assets/voices.js (Iram's passages per mode). Mode text: assets/modes.js.
+// Read the range: one poem per soil mode, shaped by every month of all 64 ranches that fell in that mode.
+// Data: assets/modes_agg.json (built by tools/aggregate_modes.js from assets/ranches.json).
+// Words: assets/voices.js (Iram's passages per mode). Mode names and moods: assets/modes.js.
 (function () {
   const $ = (id) => document.getElementById(id);
-  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const N = 288;
+  const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const PHOTO = ["cold-wet", "cold-dry", "mild-wet", "mild-dry", "hot-wet", "hot-dry"];
   const VIDEO = { "mild-wet": 1, "mild-dry": 1, "hot-wet": 1 };
-  const V = "?v=1796622714";
+  const V = "?v=1796700500";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const yearOf = (i) => 2002 + Math.floor(i / 12), label = (i) => MON[i % 12] + " " + yearOf(i);
-  const days = (i) => new Date(yearOf(i), (i % 12) + 1, 0).getDate();
-  const tri = (z, lo, mid, hi) => (z < -0.67 ? lo : z > 0.67 ? hi : mid);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  // same rule as the landing page: 0 cold-wet, 1 cold-dry, 2 mild-wet, 3 mild-dry, 4 hot-wet, 5 hot-dry
   const modeOf = (t, w) => (t < 0 ? 0 : t < 15 ? 1 : 2) * 2 + (w >= 50 ? 0 : 1);
   const EVENT_MODE = { drought: 5, heatwave: 5, "deep-freeze": 1, downpour: 4, boom: 4, bust: 3 };
-  const RANGES = [
-    ["−10.9 to −0.9 °C", "57–96", "0.00–0.11", "0.02–0.17"],
-    ["−10.5 to −0.9 °C", "9–47", "0.00–0.07", "0.02–0.15"],
-    ["1.3 to 13.0 °C", "55–95", "0.11–1.92", "−0.69–0.18"],
-    ["1.7 to 13.8 °C", "6–46", "0.07–0.94", "−0.15–0.34"],
-    ["15.5 to 21.7 °C", "53–88", "1.35–3.71", "−1.33–0.07"],
-    ["16.4 to 23.4 °C", "3–43", "0.35–2.25", "−0.36–0.51"],
-  ];
+  const pct = (v) => Math.round(v * 100) + "%";
 
   // Iram's passages per mode, sorted short / medium / long by word count
   const BANK = window.MODES.map((m) => {
@@ -35,86 +21,22 @@
     return lines;
   });
 
-  let D = null, ranch = null, M = [], CH = [], POEM = [], sel = 0, symbol = "soc";
-  let playing = false, timer = null;
-
-  // ---------- per-month reading of the data ----------
-  function segment(x, pen = 0.8, minlen = 3) {
-    const n = x.length, cs = [0], cs2 = [0];
-    for (const v of x) { cs.push(cs[cs.length - 1] + v); cs2.push(cs2[cs2.length - 1] + v * v); }
-    const cost = (a, b) => cs2[b] - cs2[a] - (cs[b] - cs[a]) ** 2 / (b - a);
-    const best = Array(n + 1).fill(Infinity), prev = Array(n + 1).fill(0); best[0] = 0;
-    for (let b = minlen; b <= n; b++) for (let a = 0; a <= b - minlen; a++) {
-      if (best[a] === Infinity) continue; const v = best[a] + cost(a, b) + pen; if (v < best[b]) { best[b] = v; prev[b] = a; }
-    }
-    const cuts = []; let b = n; while (b > 0) { cuts.unshift([prev[b], b]); b = prev[b]; } return cuts;
+  // ---------- imagery and emotion, read from the aggregate of one calendar month within a mode ----------
+  function imageOf(k, s) {
+    if (k <= 1 || s.temp < 0) return "frozen";
+    if (k === 2) return "wet";
+    if (k === 3) return s.temp >= 8 ? "dry" : "mild";
+    if (k === 4) return "hot";
+    return s.temp >= 18 ? "parched" : "dry";
   }
-  function compute(r) {
-    const out = []; let ledger = 0;
-    for (let i = 0; i < N; i++) {
-      const m = i % 12; if (m === 0) ledger = 0;
-      const g = r.g[i], n = r.n[i], t = r.t[i], sw = r.sw[i], smz = r.sm[i] ?? 0, vpz = r.vp[i] ?? 0, p = r.p[i];
-      const ppz = (r.pp[i] - r.ppmu[m]) / (r.ppsd[m] || 1), tz = (t - r.tmu[m]) / (r.tsd[m] || 1);
-      const gz = r.gsd[m] ? (g - r.gmu[m]) / r.gsd[m] : 0;
-      ledger += n * days(i);
-      const grow = g >= 0.2, storing = n < 0;
-      const state = grow ? (storing ? "growing & storing" : "growing but losing") : storing ? "barely growing but storing" : "barely growing & losing";
-      const mood = !grow ? "resting" : tri(gz, "lean", "usual", "lush");
-      const water = tri(smz, "dry", "normal", "wet"), air = tri(vpz, "humid", "usual", "parched"), rain = tri(ppz, "scant", "usual", "soaking");
-      const stress = { thirst: -smz, heat: vpz, cold: -tz }, top = Object.entries(stress).sort((a, b) => b[1] - a[1])[0];
-      const limit = grow && gz < -0.67 && top[1] > 0.5 ? top[0] : "none";
-      const image = t < 0 ? "frozen" : water === "dry" && air === "parched" ? "parched" : water === "dry" ? "dry" : water === "wet" || rain === "soaking" ? "wet" : air === "parched" ? "hot" : "mild";
-      const feeling = !grow ? "rest" : state === "growing & storing" ? (mood !== "lean" ? "abundance" : "strain") : mood === "lean" || limit !== "none" ? "loss" : "release";
-      const sc = r.soc[yearOf(i) - 2002], soil = sc < -0.02 ? "losing" : sc > 0.02 ? "gaining" : "steady";
-      const event = r.pmu[m] && p / r.pmu[m] > 3 && p > 2.5 ? "downpour" : grow && smz < -2 ? "drought" : grow && tz > 2 ? "heatwave" : tz < -2 && t < -5 ? "deep-freeze" : grow && gz > 2.2 ? "boom" : grow && gz < -2 ? "bust" : "";
-      out.push({ i, g, n, t, sw, smz, vpz, pp: r.pp[i], p, c: r.c[i], ledger, mode: modeOf(t, sw), state, mood, limit, image, feeling, soil, event, comp: (gz + smz - vpz) / 3 });
-    }
-    for (let k = 0; k < 6; k++) { // meter: growth tertile within this mode on this ranch
-      const gs = out.filter((x) => x.mode === k).map((x) => x.g).sort((a, b) => a - b);
-      const lo = gs[Math.floor(gs.length / 3)] ?? 0, hi = gs[Math.floor((2 * gs.length) / 3)] ?? 0;
-      out.forEach((x) => { if (x.mode === k) x.length = x.g < lo ? "short" : x.g >= hi && hi > lo ? "long" : "medium"; });
-    }
-    { // rhythm: how big this month's carbon swing is, against the ranch's own months
-      const ns = out.map((x) => Math.abs(x.n)).sort((a, b) => a - b), lo = ns[Math.floor(N / 3)], hi = ns[Math.floor((2 * N) / 3)];
-      out.forEach((x) => (x.swing = Math.abs(x.n) < lo ? "small" : Math.abs(x.n) >= hi ? "big" : "middle"));
-    }
-    const comp = []; for (let y = 0; y < 24; y++) { let s = 0; for (let m = 3; m <= 8; m++) s += out[y * 12 + m].comp; comp.push(s / 6); }
-    const chapters = segment(comp).map(([a, b]) => {
-      const mean = comp.slice(a, b).reduce((u, v) => u + v, 0) / (b - a);
-      return { from: 2002 + a, to: 2001 + b, kind: mean < -0.2 ? "lean" : mean > 0.2 ? "green" : "steady" };
-    });
-    out.forEach((x) => (x.chapter = chapters.find((c) => yearOf(x.i) >= c.from && yearOf(x.i) <= c.to)));
-    return { M: out, chapters };
+  function feelingOf(k, s) {
+    if (s.gpp < 0.2) return "rest";
+    if (s.storing >= 0.6) return "abundance";
+    if (s.storing >= 0.4) return k === 5 ? "strain" : "release";
+    return k === 5 ? "strain" : k === 3 ? "release" : "loss";
   }
-  const RANK = { short: 0, medium: 1, long: 2 };
-  function pick(k, len, counters) {
-    const lines = BANK[k]; if (!lines.length) return "";
-    let pool = lines.filter((l) => l.len === len);
-    if (!pool.length) { const d = Math.min(...lines.map((l) => Math.abs(RANK[l.len] - RANK[len]))); pool = lines.filter((l) => Math.abs(RANK[l.len] - RANK[len]) === d); }
-    const key = k + len; let c = counters.get(key) || 0;
-    if (pool.length > 1 && pool[c % pool.length].text === counters.get("last")) c++;
-    else if (pool.length === 1 && pool[0].text === counters.get("last") && lines.length > 1) pool = lines.filter((l) => l.text !== pool[0].text), c = counters.get(key + "alt") || 0, counters.set(key + "alt", c + 1);
-    counters.set(key, c + 1);
-    const t = pool[c % pool.length].text; counters.set("last", t); return t;
-  }
-  function compose() {
-    const counters = new Map(), out = [];
-    for (const x of M) {
-      if (x.i % 12 === 0 && yearOf(x.i) === x.chapter.from) out.push({ kind: "chapter", i: x.i, ch: x.chapter });
-      if (x.i % 12 === 0) out.push({ kind: "year", i: x.i });
-      if (x.i === 0 || x.state !== M[x.i - 1].state) out.push({ kind: "stanza", i: x.i });
-      const src = pick(x.mode, x.length, counters), e = edit(src, x);
-      out.push({ kind: "line", i: x.i, mode: x.mode, src, text: e.text, steps: e.steps });
-      if (x.event) { const em = EVENT_MODE[x.event], src2 = pick(em, "short", counters); out.push({ kind: "event", i: x.i, mode: em, name: x.event, src: src2, text: src2.split("\n")[0], steps: ["interruption: one line, in the voice of another mode"] }); }
-    }
-    return out;
-  }
-  const isStanzaStart = (i) => i === 0 || M[i].state !== M[i - 1].state;
 
   // ---------- the editor: the data shapes Iram's lines gently, in the mood of each mode ----------
-  // Only three things change: how much of a passage a month keeps (meter), where the lines break
-  // (the mode's rhythm), and whether the last line trails off (loss, or a fading mode). No words are changed or added.
-  // a passage as sentences, each a list of lines: Iram's own line breaks, plus a break between sentences on one line
   function sentences(t) {
     const out = []; let cur = [];
     for (const l of t.split("\n").map((x) => x.trim()).filter(Boolean)) for (const piece of l.split(/(?<=[.!?])\s+/)) {
@@ -123,21 +45,13 @@
     if (cur.length) out.push(cur);
     return out;
   }
-  // each mode's rhythm, from its mood: how the kept phrases are laid out
-  const RHYTHM = [
-    "slow",     // dormant patience: one phrase to a line, unhurried
-    "sparse",   // bare stillness: one phrase to a line
-    "build",    // awakening hope: Iram's own line breaks, building
-    "trail",    // fading, letting go: one phrase to a line, the end trails off
-    "flow",     // abundance, fullness: phrases run together in long lines
-    "tense",    // strain: long phrases split at their turn ("but", "and yet", "and")
-  ];
+  const RHYTHM = ["slow", "sparse", "build", "trail", "flow", "tense"];
   function edit(text, x) {
     const steps = [], r = RHYTHM[x.mode];
     let sents = sentences(text);
     const total = sents.length, keep = x.length === "short" ? 1 : x.length === "medium" ? 2 : total;
-    if (total > keep) { sents = sents.slice(0, keep); steps.push(`meter: a ${x.length}-growth month keeps ${keep} of ${total} sentences`); }
-    else steps.push(`meter: a ${x.length}-growth month keeps the whole passage`);
+    if (total > keep) { sents = sents.slice(0, keep); steps.push(`meter: ${x.length} growth keeps ${keep} of ${total} sentences`); }
+    else steps.push(`meter: ${x.length} growth keeps the whole passage`);
     let lines;
     if (r === "build") { lines = sents.flat(); steps.push("rhythm: awakening, Iram's own line breaks"); }
     else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("rhythm: abundance, the lines run together"); }
@@ -146,22 +60,44 @@
       steps.push("rhythm: strain, long lines split where they turn");
     } else { lines = sents.flat(); steps.push(`rhythm: ${window.MODES[x.mode].mood.toLowerCase()}, one phrase to a line`); }
     const k = lines.length - 1;
-    if (x.feeling === "loss" || r === "trail") {
-      lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…");
-      steps.push(x.feeling === "loss" ? "emotion: loss, the last line trails off" : "emotion: fading, the last line trails off");
-    } else {
-      if (!/[.!?…]$/.test(lines[k])) lines[k] = lines[k].replace(/[,;:]*$/, ".");
-      steps.push(`emotion: ${x.feeling}, the ending is left as written`);
-    }
+    if (x.feeling === "loss" || r === "trail") { lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…"); steps.push("emotion: the last line trails off"); }
+    else { if (!/[.!?…]$/.test(lines[k])) lines[k] = lines[k].replace(/[,;:]*$/, "."); steps.push(`emotion: ${x.feeling}, the ending is left as written`); }
     return { text: lines.join("\n"), steps };
   }
 
-  // ---------- windows (photo or loop) ----------
+  // ---------- composing one mode's poem: a stanza for each calendar month the mode lives in ----------
+  const RANK = { short: 0, medium: 1, long: 2 };
+  function compose(k, A) {
+    const M = A.modes[k], used = new Set(), out = [];
+    function take(mode, len) {
+      const lines = BANK[mode]; if (!lines.length) return "";
+      const order = [...lines].sort((a, b) => Math.abs(RANK[a.len] - RANK[len]) - Math.abs(RANK[b.len] - RANK[len]));
+      const fresh = order.find((l) => !used.has(l.text));
+      if (!fresh) return null; // never repeat a passage within a poem
+      used.add(fresh.text); return fresh.text;
+    }
+    // form: Iram's passages for the mode are shared out between the stanzas by each month's share of the mode,
+    // at least one each, so no passage repeats while there are enough to go round
+    const B = Math.max(BANK[k].length, M.slices.length);
+    const counts = M.slices.map((s) => Math.max(1, Math.round(s.share * B)));
+    while (counts.reduce((a, b) => a + b, 0) > B) { const j = counts.indexOf(Math.max(...counts)); if (counts[j] <= 1) break; counts[j]--; }
+    M.slices.forEach((s, si) => {
+      const x = { mode: k, length: s.length, feeling: feelingOf(k, s), image: imageOf(k, s) };
+      const count = counts[si];
+      const st = { slice: s, x, lines: [] };
+      for (let j = 0; j < count; j++) { const src = take(k, s.length); if (!src) break; const e = edit(src, x); st.lines.push({ src, text: e.text, steps: e.steps }); }
+      if (s.extreme >= 0.15 && s.event) { const em = EVENT_MODE[s.event], src = take(em, "short"); if (src) st.event = { name: s.event, mode: em, src, text: src.split("\n")[0] }; }
+      if (st.lines.length || st.event) out.push(st);
+    });
+    return out;
+  }
+
+  // ---------- rendering ----------
+  let A = null, cur = 0, POEM = [], selected = null;
   function fillFrame(el, k) {
     const name = PHOTO[k];
     if (el.dataset.k === String(k)) return;
-    el.dataset.k = k;
-    el.style.backgroundImage = `url("assets/photos/${name}.jpg${V}")`;
+    el.dataset.k = k; el.style.backgroundImage = `url("assets/photos/${name}.jpg${V}")`;
     el.querySelector("video")?.remove();
     if (VIDEO[name] && !still) {
       const v = document.createElement("video");
@@ -170,128 +106,88 @@
       el.prepend(v);
     }
   }
-
   function setFacts(dl, rows) {
     dl.textContent = "";
     for (const [a, b] of rows) { const d = document.createElement("div"); const dt = document.createElement("dt"); dt.textContent = a; const dd = document.createElement("dd"); dd.textContent = b; d.append(dt, dd); dl.append(d); }
   }
-  // the landing page passes its slider values (read.html?t=19&w=25): start at the month on this ranch that felt most like that
-  const q = new URLSearchParams(location.search);
-  const T = q.has("t") ? +q.get("t") : null, W = q.has("w") ? +q.get("w") : null;
-  function startMonth() {
-    if (T === null || W === null || isNaN(T) || isNaN(W)) return 0;
-    const k = modeOf(T, W);
-    const best = M.filter((x) => x.mode === k).sort((a, b) => Math.hypot((a.t - T) / 8, (a.sw - W) / 25) - Math.hypot((b.t - T) / 8, (b.sw - W) / 25))[0];
-    return best ? best.i : 0;
-  }
-
-  // ---------- the poem ----------
-  function symbolValue(i) {
-    if (symbol === "soc") { const v = M[i].c; return { frac: clamp(0.5 + v * 0.6, 0.02, 1), text: `soil carbon ${v >= 0 ? "+" : ""}${v.toFixed(2)}% since 2002 · ${M[i].soil} this year` }; }
-    const y = yearOf(i) - 2002, led = M[y * 12 + 11].ledger;
-    const mx = Math.max(1, ...Array.from({ length: 24 }, (_, k) => Math.abs(M[k * 12 + 11].ledger)));
-    return { frac: clamp(0.5 - led / mx / 2, 0.02, 1), text: `this year the land ${led < 0 ? "breathed in" : "breathed out"} ${Math.abs(led).toFixed(0)} g C/m²` };
-  }
-  function ink(x) { // meter: the ink darkens with growth; dry months spread the letters
-    const gmax = Math.max(0.5, ...M.map((m) => m.g)), a = 0.55 + 0.45 * Math.min(1, x.g / gmax);
-    const sp = x.image === "dry" || x.image === "parched" ? ".035em" : x.image === "wet" ? "-.005em" : ".01em";
-    return `color: color-mix(in srgb, var(--ink) ${Math.round(a * 100)}%, transparent); letter-spacing: ${sp}`;
-  }
-  function renderPoem(scroll) {
-    const y = yearOf(sel), box = $("poem"); box.textContent = "";
-    let stanza = null, selEl = null;
-    const yt = document.createElement("h1"); yt.className = "yeartitle"; yt.textContent = String(y); box.append(yt);
-    $("yearlabel").textContent = `${ranch} · ${y}`;
-    $("prevY").disabled = y <= 2002; $("nextY").disabled = y >= 2025;
-    for (const p of POEM) {
-      if (yearOf(p.i) !== y) continue;
-      if (p.kind === "chapter") { const h = document.createElement("p"); h.className = "chapterhead"; h.textContent = `Chapter · ${p.ch.from}–${p.ch.to} · ${p.ch.kind} years`; box.append(h); stanza = null; continue; }
-      if (p.kind === "year") {
-        const el = document.createElement("div"); el.className = "yearhead"; const sv = symbolValue(p.i);
-        const h = document.createElement("p"); h.className = "num"; h.textContent = `${y} · ${sv.text}`;
-        const rule = document.createElement("div"); rule.className = "symrule"; const f = document.createElement("i"); f.style.width = sv.frac * 100 + "%"; rule.append(f);
-        el.append(h, rule); box.append(el); stanza = null; continue;
+  function render() {
+    const m = window.MODES[cur], M = A.modes[cur], box = $("poem"); box.textContent = "";
+    const kick = document.createElement("p"); kick.className = "num"; kick.textContent = `Mode ${cur + 1} of 6 · ${m.name}`;
+    const h = document.createElement("h1"); h.className = "yeartitle"; h.textContent = m.mood;
+    box.append(kick, h);
+    const gmax = Math.max(...A.modes.flatMap((x) => x.slices.map((s) => s.gpp)), 0.5);
+    POEM.forEach((st, si) => {
+      const s = st.slice, wrap = document.createElement("div"); wrap.className = "stanza";
+      const sh = document.createElement("span"); sh.className = "st-h";
+      sh.textContent = `${MON[s.mon]} · ${pct(s.share)} of this mode's months · ${st.x.feeling} · ${st.x.image}`;
+      const rule = document.createElement("div"); rule.className = "symrule yearhead"; rule.title = `${pct(s.storing)} of these months stored carbon`;
+      const f = document.createElement("i"); f.style.width = s.storing * 100 + "%"; rule.append(f);
+      wrap.append(sh, rule);
+      const lines = st.lines.map((l, li) => ({ ...l, li }));
+      if (st.event) lines.splice(Math.min(1, lines.length), 0, { ...st.event, event: true });
+      for (const l of lines) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "ml" + (l.event ? " event" : "");
+        if (selected && selected[0] === si && selected[1] === l.li && !l.event) b.classList.add("sel");
+        b.style.setProperty("--wash", `var(--i-${st.x.image})`);
+        const w = document.createElement("span"); w.className = "when"; w.textContent = l.event ? "" : MON[s.mon].slice(0, 3);
+        const tx = document.createElement("span"); tx.className = "txt";
+        const body = document.createElement("span"); body.textContent = l.text || "(no passage yet for this mode)";
+        if (!l.event) { const a = 0.55 + 0.45 * Math.min(1, s.gpp / gmax); body.style.color = `color-mix(in srgb, var(--ink) ${Math.round(a * 100)}%, transparent)`; }
+        const meta = document.createElement("span"); meta.className = "meta";
+        meta.textContent = l.event ? `interruption · ${pct(s.extreme)} of these months were extreme (${l.name}) · in the voice of ${window.MODES[l.mode].mood.toLowerCase()}` : l.steps.join(" · ");
+        tx.append(body, meta); b.append(w, tx); wrap.append(b);
+        if (!l.event) b.addEventListener("click", () => { selected = [si, l.li]; render(); });
       }
-      if (p.kind === "stanza" || !stanza) {
-        stanza = document.createElement("div"); stanza.className = "stanza";
-        const h = document.createElement("span"); h.className = "st-h"; h.textContent = (p.kind === "stanza" ? "new stanza · the land is " : "stanza continues · ") + M[p.i].state;
-        stanza.append(h); box.append(stanza); if (p.kind === "stanza") continue;
-      }
-      const x = M[p.i];
-      const b = document.createElement("button"); b.type = "button";
-      b.className = "ml" + (p.kind === "event" ? " event" : "") + (p.i === sel && p.kind === "line" ? " sel" : "");
-      b.style.setProperty("--wash", `var(--i-${x.image})`);
-      b.addEventListener("click", () => select(p.i, false));
-      const w = document.createElement("span"); w.className = "when"; w.textContent = p.kind === "event" ? "" : MON[p.i % 12];
-      const tx = document.createElement("span"); tx.className = "txt";
-      const body = document.createElement("span"); body.textContent = p.text || "(no passage yet for this mode)"; if (p.kind === "line") body.style.cssText = ink(x);
-      const meta = document.createElement("span"); meta.className = "meta";
-      meta.textContent = p.kind === "line" ? `${window.MODES[p.mode].mood.toLowerCase()} · ${x.feeling} · ${x.image} · ${x.length} line` : `interruption · ${p.name} · in the voice of ${window.MODES[p.mode].mood.toLowerCase()}`;
-      tx.append(body, meta); b.append(w, tx); stanza.append(b);
-      if (p.i === sel && p.kind === "line") selEl = b;
-    }
-    $("year").value = String(y);
-    const chs = $("chapters"); chs.textContent = "";
-    for (const c of CH) {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = `${c.from}–${c.to} ${c.kind}`;
-      if (y >= c.from && y <= c.to) b.className = "cur";
-      b.addEventListener("click", () => select((c.from - 2002) * 12)); chs.append(b);
-    }
-    if (scroll && selEl) selEl.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      box.append(wrap);
+    });
+    $("yearlabel").textContent = `all 64 ranches · ${M.months.toLocaleString()} months`;
+    $("prevY").textContent = "← " + window.MODES[(cur + 5) % 6].mood.toLowerCase();
+    $("nextY").textContent = window.MODES[(cur + 1) % 6].mood.toLowerCase() + " →";
+    renderInfo();
   }
-  function renderCard() {
-    const x = M[sel], m = window.MODES[x.mode];
-    fillFrame($("win"), x.mode); $("win-tag").textContent = `${label(sel)} · ${PHOTO[x.mode].replace("-", " · ")}`;
+  function renderInfo() {
+    const m = window.MODES[cur], M = A.modes[cur];
+    fillFrame($("win"), cur); $("win-tag").textContent = PHOTO[cur].replace("-", " · ");
     const c = $("card"); c.textContent = "";
     const h = document.createElement("h3"); h.textContent = m.mood; c.append(h);
-    const sg = (v) => (v > 0 ? "+" : "") + v;
     const dl = document.createElement("dl");
     setFacts(dl, [
-      ["form", `${m.name}: ${x.t.toFixed(1)} °C, soil ${x.sw.toFixed(0)}/100 · ${x.state}`],
-      ["rhythm", `${x.length} line · growth ${x.g.toFixed(2)} · stays ${pace(sel).toFixed(1)}× on Play`],
-      ["imagery", `${x.image} · soil ${sg(x.smz.toFixed(1))} SD, air ${sg(x.vpz.toFixed(1))} SD, rain before ${x.pp.toFixed(1)} mm/d`],
-      ["symbol", symbolValue(sel).text],
-      ["emotion", `${x.feeling} · growth ${x.mood}${x.limit !== "none" ? ", held back by " + x.limit : ""}`],
-      ["carbon", `NEE ${sg(x.n.toFixed(2))} g C/m²/day (${x.n < 0 ? "storing" : "losing"})`],
+      ["months", `${M.months.toLocaleString()} of ${A.total.toLocaleString()} ranch-months (${pct(M.share)}), all 64 ranches, 2002–2025`],
+      ["growth", `median GPP ${M.gpp.toFixed(2)} g C/m²/day`],
+      ["carbon", `mean NEE ${M.nee > 0 ? "+" : ""}${M.nee.toFixed(2)} g C/m²/day · stored carbon in ${pct(M.storing)} of months`],
+      ["stanzas", POEM.map((st) => MON[st.slice.mon].slice(0, 3)).join(" → ")],
     ]);
     c.append(dl);
-    const line = POEM.find((p) => p.kind === "line" && p.i === sel);
-    if (line) {
-      const h4 = document.createElement("p"); h4.className = "num"; h4.textContent = "how the data edited this month's lines"; c.append(h4);
-      const ul = document.createElement("ul"); ul.className = "steps"; for (const st of line.steps) { const li = document.createElement("li"); li.textContent = st; ul.append(li); } c.append(ul);
-      const o = document.createElement("p"); o.className = "orig"; o.textContent = line.src; const oh = document.createElement("p"); oh.className = "num"; oh.textContent = "Iram's passage, before editing"; c.append(oh, o);
+    if (selected) {
+      const st = POEM[selected[0]], l = st && st.lines[selected[1]];
+      if (l) {
+        const p1 = document.createElement("p"); p1.className = "num"; p1.textContent = `how the data shaped this ${MON[st.slice.mon]} passage`;
+        const ul = document.createElement("ul"); ul.className = "steps"; for (const s of l.steps) { const li = document.createElement("li"); li.textContent = s; ul.append(li); }
+        const p2 = document.createElement("p"); p2.className = "num"; p2.textContent = "Iram's passage, before shaping";
+        const o = document.createElement("p"); o.className = "orig"; o.textContent = l.src;
+        c.append(p1, ul, p2, o);
+      }
     }
-    if (x.event) { const n = document.createElement("p"); n.className = "note"; n.textContent = `Extreme month: ${x.event}. An extra passage interrupts the stanza.`; c.append(n); }
+    const tb = $("slices"); tb.textContent = "";
+    for (const st of POEM) {
+      const s = st.slice, tr = document.createElement("tr");
+      for (const v of [MON[s.mon].slice(0, 3), pct(s.share), s.temp.toFixed(1) + " °C", s.soil, s.gpp.toFixed(2), (s.nee > 0 ? "+" : "") + s.nee.toFixed(2), pct(s.storing), s.length, st.x.image, st.x.feeling, s.extreme >= 0.1 ? `${s.event} ${pct(s.extreme)}` : "–"]) {
+        const td = document.createElement("td"); td.textContent = v; tr.append(td);
+      }
+      tb.append(tr);
+    }
   }
+  function show(k) { cur = (k + 6) % 6; selected = null; POEM = compose(cur, A); render(); }
 
-  // ---------- navigation ----------
-  function pace(i) { const mx = Math.max(0.1, ...M.map((x) => Math.abs(x.n))); return 1 + (2 * Math.abs(M[i].n)) / mx; }
-  function select(i, scroll = true) { sel = clamp(i, 0, N - 1); renderPoem(scroll); renderCard(); }
-  function stanzaStep(dir) {
-    let i = sel;
-    if (dir > 0) { i++; while (i < N - 1 && !isStanzaStart(i)) i++; }
-    else { while (i > 0 && !isStanzaStart(i)) i--; i--; while (i > 0 && !isStanzaStart(i)) i--; }
-    select(i);
-  }
-  function step() { if (sel >= N - 1) { stop(); return; } select(sel + 1); timer = setTimeout(step, 1600 * pace(sel)); }
-  function stop() { playing = false; clearTimeout(timer); $("play").textContent = "Play from here"; }
-  $("play").addEventListener("click", () => { if (playing) stop(); else { playing = true; $("play").textContent = "Pause"; timer = setTimeout(step, 1600 * pace(sel)); } });
-  $("prevS").addEventListener("click", () => stanzaStep(-1)); $("nextS").addEventListener("click", () => stanzaStep(1));
-  for (let y = 2002; y <= 2025; y++) $("year").add(new Option(String(y), String(y)));
-  $("year").addEventListener("change", (e) => select((+e.target.value - 2002) * 12 + (sel % 12)));
-  $("symbol").addEventListener("change", (e) => { symbol = e.target.value; select(sel, false); });
-
-  function loadRanch(name) { stop(); ranch = name; ({ M, chapters: CH } = compute(D[name])); POEM = compose(); }
-  $("ranch").addEventListener("change", (e) => { loadRanch(e.target.value); select(startMonth(), false); });
+  $("prevY").addEventListener("click", () => { show(cur - 1); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); });
+  $("nextY").addEventListener("click", () => { show(cur + 1); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); });
   $("info").addEventListener("toggle", () => document.body.classList.toggle("show", $("info").open));
-  $("prevY").addEventListener("click", () => select((yearOf(sel) - 2003) * 12, false));
-  $("nextY").addEventListener("click", () => { select((yearOf(sel) - 2001) * 12, false); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); });
 
-  fetch("assets/ranches.json" + V).then((r) => r.json()).then((data) => {
-    D = data;
-    const names = Object.keys(D).sort((a, b) => a.localeCompare(b));
-    for (const n of names) $("ranch").add(new Option(n, n));
-    const first = names.includes(q.get("ranch")) ? q.get("ranch") : names.includes("H6 Mill Iron") ? "H6 Mill Iron" : names[0];
-    $("ranch").value = first; loadRanch(first); select(startMonth(), false);
-  }).catch(() => { $("poem").textContent = "The ranch data could not be loaded."; });
+  // the landing page passes its slider values (read.html?t=19&w=25), which pick the mode
+  const q = new URLSearchParams(location.search);
+  const T = parseFloat(q.get("t")), W = parseFloat(q.get("w"));
+  const start = q.has("mode") ? +q.get("mode") - 1 : !isNaN(T) && !isNaN(W) ? modeOf(T, W) : 0;
+
+  fetch("assets/modes_agg.json" + V).then((r) => r.json()).then((data) => { A = data; show(start); })
+    .catch(() => { $("poem").textContent = "The mode data could not be loaded."; });
 })();

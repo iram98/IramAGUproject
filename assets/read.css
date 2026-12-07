@@ -75,3 +75,11 @@
 
 .steps { margin: 0; padding-left: 1.1em; font-family: var(--f-mono); font-size: .74rem; color: var(--ink-2); display: grid; gap: 2px; }
 .orig { white-space: pre-line; font-style: italic; color: var(--ink-2); margin: 0; border-left: 1px solid var(--rule); padding-left: 10px; }
+
+.yeartitle { font-style: italic; }
+.poem > .num { margin: 0 0 -18px; }
+.turnbtn { text-transform: lowercase; }
+.tablebox { overflow-x: auto; }
+table.slices { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: .72rem; }
+table.slices th, table.slices td { text-align: left; padding: 4px 8px; border-bottom: 1px dotted #b9ab9a; white-space: nowrap; }
+table.slices th { color: var(--ink-2); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
