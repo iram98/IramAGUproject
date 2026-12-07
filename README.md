@@ -18,7 +18,7 @@ Live site (once GitHub Pages is on): https://iram98.github.io/IramAGUproject/
 
 ## Changing a photo
 
-Replace the file in `assets/photos/` with the same name (`cold-wet.jpg`, `cold-dry.jpg`, `mild-wet.jpg`, `mild-dry.jpg`, `hot-wet.jpg`, `hot-dry.jpg`). The hot, wet window also plays `hot-wet.mp4`.
+Replace the file in `assets/photos/` with the same name (`cold-wet.jpg`, `cold-dry.jpg`, `mild-wet.jpg`, `mild-dry.jpg`, `hot-wet.jpg`, `hot-dry.jpg`). The mild, wet window also plays `mild-wet.mp4`.
 
 ## Running locally
 
