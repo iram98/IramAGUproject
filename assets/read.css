@@ -16,7 +16,7 @@
   display: block; width: 100%; text-align: left; font: inherit; color: inherit;
   border: none; border-radius: 0; background: none; cursor: pointer; padding: 0;
 }
-.ml .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ml .txt { white-space: pre-line; overflow-wrap: anywhere; }
 .ml.event .txt { font-style: italic; color: var(--red); }
 .ml:focus-visible { outline: 1.5px solid var(--frame); outline-offset: 4px; }
 .ml .meta, .st-h, .chapterhead, .yearhead, .ml .when { display: none; }

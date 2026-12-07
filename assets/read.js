@@ -91,8 +91,11 @@
     const lines = BANK[k]; if (!lines.length) return "";
     let pool = lines.filter((l) => l.len === len);
     if (!pool.length) { const d = Math.min(...lines.map((l) => Math.abs(RANK[l.len] - RANK[len]))); pool = lines.filter((l) => Math.abs(RANK[l.len] - RANK[len]) === d); }
-    const key = k + len, c = counters.get(key) || 0; counters.set(key, c + 1);
-    return pool[c % pool.length].text;
+    const key = k + len; let c = counters.get(key) || 0;
+    if (pool.length > 1 && pool[c % pool.length].text === counters.get("last")) c++;
+    else if (pool.length === 1 && pool[0].text === counters.get("last") && lines.length > 1) pool = lines.filter((l) => l.text !== pool[0].text), c = counters.get(key + "alt") || 0, counters.set(key + "alt", c + 1);
+    counters.set(key, c + 1);
+    const t = pool[c % pool.length].text; counters.set("last", t); return t;
   }
   function compose() {
     const counters = new Map(), out = [];
@@ -108,40 +111,48 @@
   }
   const isStanzaStart = (i) => i === 0 || M[i].state !== M[i - 1].state;
 
-  // ---------- the editor: the data reshapes Iram's lines, using only Iram's own words ----------
-  // Each element is one kind of edit. Nothing is added except spacing, line breaks, an ellipsis and repeats of Iram's words.
-  const SMALL = new Set(["the", "a", "an", "and", "of", "to", "in", "on", "with", "for", "is", "are", "has", "have", "been", "be", "it", "its", "that", "so"]);
-  const phrases = (t) => t.split("\n").flatMap((l) => l.split(/(?<=[.!?\/])\s+/)).map((s) => s.trim()).filter(Boolean);
-  const words = (l) => l.split(/\s+/).filter(Boolean);
-  function chunk(l, n) { const w = words(l), out = []; for (let k = 0; k < w.length; k += n) out.push(w.slice(k, k + n).join(" ")); return out; }
+  // ---------- the editor: the data shapes Iram's lines gently, in the mood of each mode ----------
+  // Only three things change: how much of a passage a month keeps (meter), where the lines break
+  // (the mode's rhythm), and whether the last line trails off (loss, or a fading mode). No words are changed or added.
+  // a passage as sentences, each a list of lines: Iram's own line breaks, plus a break between sentences on one line
+  function sentences(t) {
+    const out = []; let cur = [];
+    for (const l of t.split("\n").map((x) => x.trim()).filter(Boolean)) for (const piece of l.split(/(?<=[.!?])\s+/)) {
+      cur.push(piece); if (/[.!?…]$/.test(piece)) { out.push(cur); cur = []; }
+    }
+    if (cur.length) out.push(cur);
+    return out;
+  }
+  // each mode's rhythm, from its mood: how the kept phrases are laid out
+  const RHYTHM = [
+    "slow",     // dormant patience: one phrase to a line, unhurried
+    "sparse",   // bare stillness: one phrase to a line
+    "build",    // awakening hope: Iram's own line breaks, building
+    "trail",    // fading, letting go: one phrase to a line, the end trails off
+    "flow",     // abundance, fullness: phrases run together in long lines
+    "tense",    // strain: long phrases split at their turn ("but", "and yet", "and")
+  ];
   function edit(text, x) {
-    let u = phrases(text); const steps = [], total = u.length;
-    // Meter: growth sets how much of the passage the month can hold
-    const keep = x.length === "short" ? 1 : x.length === "medium" ? 2 : total;
-    if (total > keep) { u = u.slice(0, keep); steps.push(`meter: a ${x.length}-growth month keeps ${keep} of ${total} phrases`); }
+    const steps = [], r = RHYTHM[x.mode];
+    let sents = sentences(text);
+    const total = sents.length, keep = x.length === "short" ? 1 : x.length === "medium" ? 2 : total;
+    if (total > keep) { sents = sents.slice(0, keep); steps.push(`meter: a ${x.length}-growth month keeps ${keep} of ${total} sentences`); }
     else steps.push(`meter: a ${x.length}-growth month keeps the whole passage`);
-    // Imagery: the sensory palette weathers the words
-    if (x.image === "dry" || x.image === "parched") {
-      u = u.map((l) => words(l).filter((w, k) => k === 0 || !SMALL.has(w.toLowerCase().replace(/[^a-z']/g, ""))).join(" "));
-      steps.push(`imagery: ${x.image}, the small words dry out`);
-    } else if (x.image === "frozen") { u = u.map((l) => l.toLowerCase()); steps.push("imagery: frozen, the capitals fall away"); }
-    let lines = u;
-    if (x.image === "wet") { lines = [u.map((l) => l.replace(/[.!?\/]+$/, "")).join(", ") + "."]; steps.push("imagery: wet, the phrases run together"); }
-    // Rhythm: a big carbon swing breaks the line into short breaths; a small one lets it run
-    if (x.swing === "big") { lines = lines.flatMap((l) => chunk(l, 4)); steps.push("rhythm: big carbon swing, short breaths of four words"); }
-    else if (x.swing === "small") { lines = [lines.join(" ")]; steps.push("rhythm: small carbon swing, one unbroken line"); }
-    // Form: when the land grows but loses, a gap opens inside the line
-    if (x.state === "growing but losing") {
-      lines = lines.map((l) => { const w = words(l); if (w.length < 4) return l; const h = Math.ceil(w.length / 2); return w.slice(0, h).join(" ") + "      " + w.slice(h).join(" "); });
-      steps.push("form: growing but losing, a gap opens mid-line");
-    } else if (x.state.startsWith("barely")) { lines = lines.map((l) => "   " + l); steps.push("form: barely growing, the line steps back"); }
-    // Emotion: the feeling decides how the passage ends
-    const last = lines.length - 1, lw = words(lines[last].trim());
-    if (x.feeling === "loss" && lw.length > 3) { lines[last] = lines[last].replace(/\S+(\s+\S+)*$/, "") + lw.slice(0, Math.ceil(lw.length * 0.6)).join(" ") + " …"; steps.push("emotion: loss, the last line breaks off"); }
-    else if (x.feeling === "strain" && lw.length > 1) { lines.push(lw.slice(-2).join(" ").replace(/[.,!?\/]+$/, "") + ", " + lw.slice(-2).join(" ").replace(/[.,!?\/]+$/, "")); steps.push("emotion: strain, the last words repeat"); }
-    else if (x.feeling === "release" && lw.length > 2) { lines[last] = lines[last].replace(/\s*\S+\s*$/, ""); lines.push("            " + lw[lw.length - 1]); steps.push("emotion: release, the last word lets go"); }
-    else if (x.feeling === "abundance") steps.push("emotion: abundance, nothing is held back");
-    else steps.push("emotion: rest, left as it is");
+    let lines;
+    if (r === "build") { lines = sents.flat(); steps.push("rhythm: awakening, Iram's own line breaks"); }
+    else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("rhythm: abundance, the lines run together"); }
+    else if (r === "tense") {
+      lines = sents.flat().flatMap((l) => { const m = l.match(/^(.{20,}?),?\s+(but|and yet|and)\s+(.{12,})$/); return m ? [m[1] + ",", m[2] + " " + m[3]] : [l]; });
+      steps.push("rhythm: strain, long lines split where they turn");
+    } else { lines = sents.flat(); steps.push(`rhythm: ${window.MODES[x.mode].mood.toLowerCase()}, one phrase to a line`); }
+    const k = lines.length - 1;
+    if (x.feeling === "loss" || r === "trail") {
+      lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…");
+      steps.push(x.feeling === "loss" ? "emotion: loss, the last line trails off" : "emotion: fading, the last line trails off");
+    } else {
+      if (!/[.!?…]$/.test(lines[k])) lines[k] = lines[k].replace(/[,;:]*$/, ".");
+      steps.push(`emotion: ${x.feeling}, the ending is left as written`);
+    }
     return { text: lines.join("\n"), steps };
   }
 
