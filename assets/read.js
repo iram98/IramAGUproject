@@ -6,7 +6,7 @@
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const PHOTO = ["cold-wet", "cold-dry", "mild-wet", "mild-dry", "hot-wet", "hot-dry"];
   const VIDEO = { "mild-wet": 1, "mild-dry": 1, "hot-wet": 1 };
-  const V = "?v=1796763994";
+  const V = "?v=1796770000";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const modeOf = (t, w) => (t < 0 ? 0 : t < 15 ? 1 : 2) * 2 + (w >= 50 ? 0 : 1);
   const EVENT_MODE = { drought: 5, heatwave: 5, "deep-freeze": 1, downpour: 4, boom: 4, bust: 3 };
@@ -53,11 +53,11 @@
     if (total > keep) { sents = sents.slice(0, keep); steps.push(`meter: ${x.length} (${x.length === "short" ? "little" : "some"} growth), so ${keep} of your ${total} sentences are kept`); }
     else steps.push(`meter: ${x.length} (${x.length === "long" ? "strong" : x.length === "medium" ? "some" : "little"} growth), so the whole passage is kept`);
     let lines;
-    if (r === "build") { lines = sents.flat(); steps.push("rhythm: your own line breaks are kept, building like awakening"); }
-    else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("rhythm: lines run together, full like abundance"); }
+    if (r === "build") { lines = sents.flat(); steps.push("rhythm: your own line breaks are kept, building as it opens"); }
+    else if (r === "flow") { lines = [sents.flat().join(" ")]; steps.push("rhythm: lines run together, full and overflowing"); }
     else if (r === "tense") {
       lines = sents.flat().flatMap((l) => { const m = l.match(/^(.{20,}?),?\s+(but|and yet|and)\s+(.{12,})$/); return m ? [m[1] + ",", m[2] + " " + m[3]] : [l]; });
-      steps.push("rhythm: long lines split where they turn, like strain");
+      steps.push("rhythm: long lines split where they turn, holding on");
     } else { lines = sents.flat(); steps.push("rhythm: one phrase to a line, slow and still"); }
     const k = lines.length - 1;
     if (x.feeling === "loss" || r === "trail") { lines[k] = lines[k].replace(/[.,;:!?…]*$/, "…"); steps.push(`emotion: ${x.feeling}, so the last line trails off`); }
@@ -149,8 +149,8 @@
       box.append(wrap);
     });
     $("yearlabel").textContent = `all 64 ranches · ${M.months.toLocaleString()} months`;
-    $("prevY").textContent = "← " + window.MODES[(cur + 5) % 6].mood.toLowerCase();
-    $("nextY").textContent = window.MODES[(cur + 1) % 6].mood.toLowerCase() + " →";
+    $("prevY").textContent = "← " + window.MODES[(cur + 5) % 6].mood;
+    $("nextY").textContent = window.MODES[(cur + 1) % 6].mood + " →";
     renderInfo();
   }
   function renderInfo() {
@@ -189,12 +189,12 @@
   }
   // ---------- plain-language explanation, written from this poem's own numbers ----------
   const RHYTHM_WHY = [
-    "Dormant patience is slow and waiting, so each phrase gets its own line and nothing is rushed or joined.",
-    "Bare stillness is sparse, so each phrase stands alone on its own line, with nothing joined.",
-    "Awakening hope builds, so your own line breaks are kept, each thought growing out of the one before.",
-    "Fading is letting go, so the last line of every stanza trails off with \u201c\u2026\u201d.",
-    "Abundance is full, so your lines run together into long, unbroken lines.",
-    "Strain is growing while losing, so long lines are split where they turn (at \u201cbut\u201d or \u201cand\u201d): the growing half on one line, the losing half on the next.",
+    "\u201cI wait\u201d is slow and patient, so each phrase gets its own line and nothing is rushed or joined.",
+    "\u201cI go quiet\u201d is bare and still, so each phrase stands alone on its own line, with nothing joined.",
+    "\u201cI open\u201d builds, so your own line breaks are kept, each thought growing out of the one before.",
+    "\u201cI let go\u201d is fading, so the last line of every stanza trails off with \u201c\u2026\u201d.",
+    "\u201cI am more than enough\u201d is full, so your lines run together into long, unbroken lines.",
+    "\u201cI hold on\u201d is growing while losing, so long lines are split where they turn (at \u201cbut\u201d or \u201cand\u201d): the growing half on one line, the losing half on the next.",
   ];
   const EVENT_WORD = { drought: "a drought", heatwave: "a heatwave", "deep-freeze": "a deep freeze", downpour: "a downpour", boom: "a growth boom", bust: "a growth crash" };
   const FEEL_WHY = {
@@ -219,7 +219,7 @@
 
     // 1. form & structure: stanza on state change, chapters, extreme months interrupt
     const form =
-      `${m.mood} is the ${m.name.toLowerCase()} mode: ${M.months.toLocaleString()} months (${pct(M.share)} of all months on the 64 ranches, 2002–2025). ` +
+      `\u201c${m.mood}\u201d is the ${m.name.toLowerCase()} mode: ${M.months.toLocaleString()} months (${pct(M.share)} of all months on the 64 ranches, 2002–2025). ` +
       `A new stanza starts each time the land changes state, so each stanza is one month the mode lives in: ${list(months)}, in the order they come in the year. ` +
       (POEM.length > 1 ? `${MON[big.slice.mon]} holds the largest share of the mode (${pct(big.slice.share)}), so its stanza is the longest. ` : "") +
       `You wrote ${BANK[cur].length} passages for this mode, and none repeats, so the poem uses ${used === BANK[cur].length ? "all of them" : used}. ` +
