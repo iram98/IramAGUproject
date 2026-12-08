@@ -4,7 +4,7 @@
 // short / medium / long by word count, and gives longer ones to bigger-growth months.
 window.VOICES = {
   "Cold, wet soil": {
-    mood: "Dormant patience",
+    mood: "I wait",
     speaker: "The soil itself, holding water like a held breath; a seed waiting under snow.",
     tone: "Hushed, inward, certain that spring will come.",
     form: "Short present-tense lines, long pauses.",
@@ -22,7 +22,7 @@ window.VOICES = {
     ]
   },
   "Cold, dry soil": {
-    mood: "Bare stillness",
+    mood: "I go quiet",
     speaker: "An empty field or a fence post: a witness, not an actor.",
     tone: "Spare, matter-of-fact, a little lonely.",
     form: "Fragments, few verbs, lots of silence.",
@@ -37,7 +37,7 @@ window.VOICES = {
     ]
   },
   "Mild, wet soil": {
-    mood: "Awakening hope",
+    mood: "I open",
     speaker: "The grass, or the rancher noticing the first green.",
     tone: "Tentative, then growing in confidence.",
     form: "Lines that lengthen; verbs of beginning.",
@@ -52,7 +52,7 @@ window.VOICES = {
     ]
   },
   "Mild, dry soil": {
-    mood: "Fading, letting go",
+    mood: "I let go",
     speaker: "The land looking back on the summer, an elder.",
     tone: "Wistful, accepting, a little tired.",
     form: "Past tense, trailing lines, falling rhythm.",
@@ -63,7 +63,7 @@ window.VOICES = {
     ]
   },
   "Hot, wet soil": {
-    mood: "Abundance, fullness",
+    mood: "I am more than enough",
     speaker: "The whole prairie as a chorus: “we”, not “I”.",
     tone: "Generous, celebratory, aware it is rare and won't last.",
     form: "Long flowing lines, lists and plenty.",
@@ -79,7 +79,7 @@ window.VOICES = {
     ]
   },
   "Hot, dry soil": {
-    mood: "Strain, growing while losing",
+    mood: "I hold on",
     speaker: "Plants working hard; a worker who isn't getting paid.",
     tone: "Tense, stubborn, ironic: still growing, still losing.",
     form: "Contradictions (“and yet”, “still”), short breaths.",
