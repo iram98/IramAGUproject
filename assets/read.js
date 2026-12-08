@@ -6,7 +6,7 @@
   const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const PHOTO = ["cold-wet", "cold-dry", "mild-wet", "mild-dry", "hot-wet", "hot-dry"];
   const VIDEO = { "mild-wet": 1, "mild-dry": 1, "hot-wet": 1 };
-  const V = "?v=1796701000";
+  const V = "?v=1796763994";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const modeOf = (t, w) => (t < 0 ? 0 : t < 15 ? 1 : 2) * 2 + (w >= 50 ? 0 : 1);
   const EVENT_MODE = { drought: 5, heatwave: 5, "deep-freeze": 1, downpour: 4, boom: 4, bust: 3 };

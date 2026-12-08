@@ -1,7 +1,7 @@
 /* Read the range: the poem first, everything else under one toggle. Same style as the landing page. */
 :root {
   --i-frozen: #9fb7d6; --i-wet: #7fa3b8; --i-mild: #a8b48a; --i-hot: #e0a46e; --i-dry: #d6b875; --i-parched: #c98a62;
-  --rule: #cdbba6;
+  --rule: var(--line);
 }
 .readpage { max-width: 46rem; display: grid; gap: clamp(28px, 4vw, 44px); }
 .back { text-decoration: none; border-bottom: 1px solid var(--frame); }
@@ -32,7 +32,7 @@
 .show .st-h { display: block; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
 .show .chapterhead { display: block; font-family: var(--f-caps); font-size: 1.2rem; letter-spacing: .04em; border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin: 0; }
 .show .yearhead { display: grid; gap: 6px; }
-.symrule { height: 3px; background: #ddd0bf; position: relative; }
+.symrule { height: 3px; background: #3a352e; position: relative; }
 .symrule i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pencil); }
 
 /* ---------- turning the page ---------- */
@@ -81,7 +81,7 @@
 .turnbtn { text-transform: lowercase; }
 .tablebox { overflow-x: auto; }
 table.slices { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: .72rem; }
-table.slices th, table.slices td { text-align: left; padding: 4px 8px; border-bottom: 1px dotted #b9ab9a; white-space: nowrap; }
+table.slices th, table.slices td { text-align: left; padding: 4px 8px; border-bottom: 1px dotted var(--line); white-space: nowrap; }
 table.slices th { color: var(--ink-2); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
 
 .whyhead { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.35rem; margin: 22px 0 6px; }
