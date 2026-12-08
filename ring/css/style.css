@@ -7,9 +7,9 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: #14181a;
-  color: #e8e6e1;
-  font-family: Georgia, "Iowan Old Style", serif;
+  background: #1e1c19;
+  color: #efe6d2;
+  font-family: "Fraunces", Georgia, serif;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -22,27 +22,27 @@ h1 {
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9c9890;
+  color: #b3a892;
   margin: 0;
 }
 
 #status {
-  color: #d97757;
+  color: #e0795a;
 }
 
 .controls {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-family: system-ui, sans-serif;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 0.85rem;
 }
 
 .controls select,
 .controls button {
-  background: #22282b;
-  color: #e8e6e1;
-  border: 1px solid #3a4247;
+  background: #26231f;
+  color: #efe6d2;
+  border: 1px solid #4a443b;
   border-radius: 6px;
   padding: 0.4rem 0.7rem;
   font-size: 0.85rem;
@@ -54,15 +54,15 @@ h1 {
 }
 
 #ring-canvas {
-  background: #1a1f21;
+  background: #26231f;
   border-radius: 50%;
 }
 
 #date-label,
 #readout {
-  font-family: system-ui, sans-serif;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 0.8rem;
-  color: #b7b3ab;
+  color: #b3a892;
   text-align: center;
 }
 
@@ -78,5 +78,10 @@ h1 {
 }
 
 #poem p:last-child {
-  color: #e8e6e1;
+  color: #efe6d2;
 }
+
+h1 { font-weight: 300; font-style: italic; text-transform: none; font-size: 1.8rem; color: #efe6d2; letter-spacing: 0; }
+.back { margin: 0; align-self: flex-start; font-family: "IBM Plex Mono", monospace; font-size: .8rem; }
+.back a { color: #efe6d2; text-decoration: none; border-bottom: 1px solid #d39b45; }
+#day-slider { accent-color: #d39b45; }
