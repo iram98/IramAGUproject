@@ -13,7 +13,7 @@ window.VOICES = {
       "Dormancy honing and priority scoring, I've longed for growth for so long.",
       "Shrieks in the cold and hiccups in the stale have halted\nmy time.",
       "Day one to day nineteen: it's been another eternity.",
-      "Let me flip through pages,\nnew and old, creased and crisp,\ncold and warm.\nThe stories of insanity and charm\nhave consummated\nmy fullness of books and the lives within.",
+      "Let me flip through pages,\nnew and old, creased and crisp,\ncold and warm.\nThe stories of insanity and charm\nhave consummated\nmy fullness of the lives within.",
       "The characters have grown familiar\nwith the sweet ambivalence of their space and time.\nI space out\na\nbreath.",
       "Time stays still on a page,\nbut moves me with it to push on to the next.\nHorizontally, the stories push for a scene,\nbut vertically they crash into destiny.",
       "The potential of it all\nhalts my day-to-day, where things cozy up to the nuance of it all.\nI wait. Not with an end, but with the build of the future holding me upright.\nPatience walks me; the soil welcomes the newness but asks me to wait.",
