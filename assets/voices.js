@@ -87,7 +87,7 @@ window.VOICES = {
       "What I show is not who I am. I'm the person with masks and bags.",
       "With characters and colors.",
       "The growth is so visible, and the colors inside so dull.\nI'm at the end of it all, but the night was so timid.",
-      "I look for the next and hope for the best.",
+      "I look for the next and hope for the next.",
       "The pain of loss couldn't be seen, and my gems have been too hard. I've been there and here, staring at it all.",
       "People look at the outskirts and ask for no pain. My smile is hidden, and nothing is for the gain."
     ]
